@@ -255,10 +255,34 @@ const expect = (cond, where, msg) => { lcChecks++; if (!cond) fail(`learn ${wher
   for (const p of Lc.builtins) for (const q of p.questions) {
     const h = typeof Lc.hintOf === 'function' ? Lc.hintOf(p, q) : '', a = String(q.choices ? q.choices[q.answer] : q.back).toLowerCase();
     expect(h.trim().length > 0, `${p.id} ${q.id} hint`, 'no hint');
+    expect(!/^(Area: |Think about)/.test(h), `${p.id} ${q.id} hint`, `only the fallback hint (${h}): give it its own hint`);
     expect(a.length < 3 || !h.toLowerCase().includes(a), `${p.id} ${q.id} hint`, `the hint contains the answer: ${h}`);
   }
   expect(ham && Object.keys(ham.groups || {}).length === 35 && ham.sources.some(s => /ecfr\.gov.*part-97/.test(s.url)), 'ham-technician sources', 'the 35 official group titles and 47 CFR Part 97 (eCFR) are needed');
+  if (drone) {
+    const untagged = drone.questions.filter(q => q.area !== 'trust' && !/^ACS UA\.(I|II|III|IV|V)\.[A-F], \w/.test(q.hint || '')).map(q => q.id);
+    expect(!untagged.length, 'drone-part107 ACS', `questions without an ACS task: ${untagged.join(', ')}`);
+    const faa = drone.questions.filter(q => /^faa\d\d$/.test(q.id));
+    expect(faa.length === 33 && faa.every(q => q.choices.length === 3 && /FAA sample question \d+ \(official/.test(q.src)), 'drone-part107 FAA samples', `expected the 33 FAA sample questions without figures, got ${faa.length}`);
+  }
   expect(drone && ['FAA-G-8082-22', 'FAA-S-ACS-10B', 'FAA-H-8083-25', 'AC 107-2'].every(d => drone.sources.some(s => s.label.includes(d))), 'drone-part107 sources', 'the official FAA study guide, ACS, PHAK and AC 107-2 must be listed');
+  // number-changed versions of official calculation questions: each template, given the official numbers, must give back the
+  // official question word for word and its official answer; with random numbers, a valid question whose answer is right
+  const calc = (Lc.gens || {})['ham-technician'] || {};
+  expect(['T5B09', 'T5B10', 'T5B11', 'T5C09', 'T5C10', 'T5C11', ...[4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `T5D${String(n).padStart(2, '0')}`)].every(id => calc[id]),
+    'ham-technician calculations', `expected generated numbers for the Ohm's law, power and decibel questions, got ${Object.keys(calc).join(', ') || 'none'}`);
+  for (const [id, spec] of Object.entries(calc)) {
+    const q = ham && ham.questions.find(x => x.id === id), where = `ham-technician ${id} generated numbers`;
+    if (!q) { fail(where, 'no such question'); continue; }
+    const nums = q.q.match(/\d+(?:\.\d+)?/g).map(Number), off = Lc.numeric(q, spec, nums);
+    expect(off && off.q === q.q, where, `the official numbers do not give back the official wording: ${off && off.q}`);
+    expect(off && off.choices[off.answer] === q.choices[q.answer], where, `the official numbers give “${off && off.choices[off.answer]}”, the official answer is “${q.choices[q.answer]}”`);
+    for (let k = 0; k < 200; k++) {
+      const v = Lc.numeric(q, spec), back = v && v.q.match(/\d+(?:\.\d+)?/g).map(Number);
+      if (!v || !Lc.cleanExtras({ x: { variants: [v] } }).x || v.choices.length !== q.choices.length || back.length !== nums.length
+        || Lc.numeric(q, spec, back).choices[0] !== v.choices[v.answer]) { fail(where, `bad draw: ${JSON.stringify(v)}`); break; }
+    }
+  }
   for (const [n, a] of [[4, 0], [4, 3], [2, 1], [6, 2], [3, 1]]) {
     const out = typeof Lc.strike === 'function' ? Lc.strike({ choices: Array(n).fill('x'), answer: a }) : null;
     expect(out && out.length === Math.min(Math.ceil((n - 1) / 2), n - 2) && !out.includes(a) && new Set(out).size === out.length, 'strike', `${n} choices: ${JSON.stringify(out)}`);
@@ -343,6 +367,9 @@ const expect = (cond, where, msg) => { lcChecks++; if (!cond) fail(`learn ${wher
   expect(order.join() === '30,10,20', 'ai.each', `results out of order: ${order}`);
   const closed = sc => sc.type !== 'object' || (sc.additionalProperties === false && Object.keys(sc.properties).every(k => sc.required.includes(k)));
   const walk = sc => closed(sc) && (sc.type !== 'array' || walk(sc.items)) && (sc.type !== 'object' || Object.values(sc.properties).every(walk));
+  // A real model (mistral-small3.2) picked a letter that contradicted its own reasoning when the letter came first:
+  // structured output is written in property order, so the reasoning must come before the choice and the verdict.
+  expect(Object.keys(A.SCHEMA.solve.properties)[0] === 'reasoning' && Object.keys(A.SCHEMA.audit.properties)[0] === 'problems', 'ai.SCHEMA', 'reasoning must precede the answer');
   expect(Object.values(A.SCHEMA).every(walk), 'ai.SCHEMA', 'structured-output schemas must close every object and require every property');
 }
 

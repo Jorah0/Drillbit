@@ -24,6 +24,44 @@ for (const l of txt.slice(0, txt.indexOf('T1A01 (')).split('\n')) {
   else open = null;
 }
 for (const g in groups) groups[g] = fix(groups[g].replace(/\s+/g, ' ').trim());
+// Questions whose answer is named in their group's title (so the app cannot show that title) get their own hint.
+// Each one points at the idea without naming the answer; the build fails if a hint contains its answer.
+const HINTS = {
+  T2B02: 'A continuous low-pitched tone, below normal speech audio, is sent the whole time you transmit; the receiver stays silent until it hears it.',
+  T2B06: 'It is the same signalling a telephone keypad uses: each key sends a pair of tones at once.',
+  T2C12: 'This service is set up by government emergency management, which registers its operators (ARES, by contrast, is run by the ARRL).',
+  T3C04: 'Patches of unusually dense ionization form without warning in a low layer of the ionosphere, most often in late spring and summer.',
+  T3C06: 'Temperature inversions in the lower atmosphere trap VHF and UHF signals and guide them along like a pipe.',
+  T5A03: 'It is measured in amperes: how much charge passes a point each second.',
+  T5A05: 'It is measured in volts and is also called electromotive force (EMF) or potential difference.',
+  T5C01: 'It is measured in farads.',
+  T5C03: 'It is measured in henrys, and a coil of wire has a lot of it.',
+  T5D13: 'With only one path, every electron that passes through one part must pass through the next.',
+  T5D14: 'Each component is connected directly across the same two points of the source.',
+  T6A01: 'Its value is given in ohms, and it turns some electrical energy into heat.',
+  T6A04: 'Its value is given in farads.',
+  T6A05: 'Its value is given in farads, and it blocks DC while passing AC.',
+  T6A06: 'Its value is given in henrys; a current through it builds a magnetic field.',
+  T6A07: 'Its value is given in henrys, and it is often wound on a ferrite or iron core.',
+  T6B02: 'It has an anode and a cathode, and conducts from anode to cathode only.',
+  T6B03: 'A small current or voltage at one terminal controls a much larger flow between the other two.',
+  T6B04: 'Think NPN or PNP.',
+  T6B10: 'Look for the active device: the one that can turn a small signal into a larger one.',
+  T6C01: 'It shows how the parts are connected, not where they sit physically.',
+  T6D01: 'Diodes that let current through in one direction only turn AC into pulsing DC.',
+  T6D04: 'Think of a test instrument with a digital readout of volts or amps.',
+  T6D05: 'It holds the output steady even when the input or the load changes.',
+  T6D06: 'Two coils share an iron core; the ratio of their turns sets the output voltage.',
+  T6D09: 'Often called a chip: many transistors on one piece of silicon.',
+  T7A01: 'How weak a signal can be and still be received; it is often given in microvolts.',
+  T7A03: 'It combines two signals to produce their sum and difference frequencies.',
+  T7A04: 'How well a receiver separates the wanted signal from strong ones on nearby frequencies; narrow filters improve it.',
+  T7A05: 'Positive feedback around an amplifier keeps it producing a steady signal; a VFO is one.',
+  T7A06: 'It shifts the radio\'s transmit and receive signals so that, for example, an HF rig can work a microwave band.',
+  T7A08: 'AM, FM and single sideband are all ways of doing this.',
+  T8A03: 'A narrow mode with no carrier, the one most HF voice contacts use; FM is for repeaters and local contacts.',
+  T8C01: 'A directional antenna and a receiver give bearings from several places, and the source is where the lines cross (also called fox hunting).',
+};
 const qs = [], bad = [];
 for (const raw of txt.slice(txt.indexOf('T1A01 (')).split('~~')) {
   const lines = raw.split('\n').map(s => s.trim()).filter(s => s && !noise(s));
@@ -43,10 +81,15 @@ for (const raw of txt.slice(txt.indexOf('T1A01 (')).split('~~')) {
     // The PDF's superscripts come out as plain digits: "I2 x R" is I² × R.
     choices: choices.map(c => fix(c).replace(/\b([IE])2\b/g, '$1²')), answer: 'ABCD'.indexOf(h[2]) };
   if (h[3]) item.ref = '47 CFR ' + h[3].replace(/(^|, )(?=\d)/g, '$1§');
+  if (HINTS[item.id]) {
+    item.hint = HINTS[item.id];
+    if (item.hint.toLowerCase().includes(item.choices[item.answer].toLowerCase())) bad.push(`${item.id}: the hint names the answer`);
+  }
   const fig = item.q.match(/figure (T-\d)/i);
   if (fig) item.img = `learn/figures/${fig[1].toUpperCase()}.png`;
   qs.push(item);
 }
+for (const id in HINTS) if (!qs.some(q => q.id === id)) bad.push(`hint for ${id}, which is not in the pool`);
 const untitled = [...new Set(qs.map(q => q.group))].filter(g => !groups[g]);
 if (untitled.length) bad.push(`no syllabus title for ${untitled.join(', ')}`);
 if (bad.length || qs.length < 350) { console.error(`Parsed ${qs.length}, could not parse:\n  ${bad.join('\n  ')}`); process.exit(1); }

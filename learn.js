@@ -48,6 +48,29 @@
   const FIXED = /\b(all|none|both|either|neither) (of )?(these|the above)\b|\bchoices\b|\b[A-F] and [A-F]\b/i;
   const choiceOrder = q => { const idx = q.choices.map((_, i) => i); return q.choices.some(c => FIXED.test(c)) ? idx : shuffle(idx); };
 
+  // New numbers for an official calculation question: the official wording with its numbers swapped, the answer worked
+  // out exactly. Practice only: exams always ask the official question. gens[topicId][questionId] is a spec
+  // { unit, vals() -> numbers in the order the question states them, f(numbers) -> answer, why(numbers, answer), wrong?(numbers) }
+  // (data files such as learn/ham-calc.js fill it in; verify checks that each spec gives back the official question).
+  const gens = {};
+  const NUM = /(\d+(?:\.\d+)?)(?:( )(amperes?|volts?|watts?|ohms?)\b)?/g;
+  const fmt = x => String(+(+x).toPrecision(3));
+  const unitOf = (word, x) => (+fmt(x) === 1 ? word.replace(/s$/, '') : word.replace(/s?$/, 's'));
+  function numeric(q, spec, given) {
+    for (let tries = 0; tries < 20; tries++) {
+      const n = given || spec.vals();
+      let k = 0;
+      const text = q.q.replace(NUM, (_, d, sp, w) => { const x = n[k++]; return fmt(x) + (w ? sp + unitOf(w, x) : ''); })
+        .replace(/\b([Aa])n? (\d+)/g, (_, A, d) => `${A}${/^8|^1[18](\d{3})*$/.test(d) ? 'n' : ''} ${d}`);   // a 10-ohm, an 80-ohm, an 11-ohm
+      const say = x => `${fmt(x)} ${spec.unit === 'dB' ? 'dB' : unitOf(spec.unit, x)}`, a = spec.f(n), right = say(a), [x, y] = n;
+      const wrong = shuffle([...new Set((spec.wrong ? spec.wrong(n) : [x * y, x / y, y / x, x + y, Math.abs(x - y)].filter(v => v > 0)).map(say))].filter(s => s !== right)).slice(0, q.choices.length - 1);
+      if (k === n.length && wrong.length === q.choices.length - 1)
+        return { q: text, choices: [right, ...wrong], answer: 0, why: spec.why(n.map(fmt), right), src: `${q.id} with new numbers`, gen: true };
+      if (given) return null;
+    }
+    return null;
+  }
+
   // Hints. First: where the answer is in the official material (the question's own hint, its syllabus group, the
   // test outline area and the rule or handbook it comes from). Second: strike out half the wrong choices, always
   // leaving at least one, so a hint never hands over the answer. An answer given after a hint counts as not yet known.
@@ -307,7 +330,7 @@ A: The answer.`;
       const qs = p.questions.filter(q => q.area === k), d = qs.filter(q => (srs[keyOf(p, q)] || {}).last === 1).length;
       return qs.length ? `<div><a href="#/learn/${enc(p.id)}/quiz/${enc(k)}">${esc(v)}</a>${meter(Math.round(100 * d / qs.length))}<small class="muted">${d}/${qs.length}</small></div>` : '';
     }).join('');
-    const past = hist.slice(-10).reverse().map(h => `<li><span>${new Date(h.at).toLocaleString()}</span><span class="${h.score >= h.pass ? 'ok' : 'no'}">${h.score} / ${h.total} · ${h.score >= h.pass ? 'pass' : 'fail'}${h.hints ? ` · ${h.hints} hinted` : ''}</span></li>`).join('');
+    const past = hist.slice(-10).reverse().map(h => `<li><span>${new Date(h.at).toLocaleString()}</span><span class="${h.score >= h.pass ? 'ok' : 'no'}">${h.score} / ${h.total} · ${h.score >= h.pass ? 'pass' : 'fail'}${h.real ? ' · real-test conditions' : ''}${h.hints ? ` · ${h.hints} hinted` : ''}</span></li>`).join('');
     ctx.app.innerHTML = page(null, `<div class="hero"><div><h1>${esc(p.title)}</h1>${p.description ? `<p>${esc(p.description)}</p>` : ''}
         ${(p.sources || []).length ? `<p class="muted">Sources: ${p.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`).join(' · ')}</p>` : ''}</div>
       <div class="actions">${p.builtin ? '' : `<a class="btn" href="#/learn/${enc(p.id)}/edit">Edit</a>`}<button class="btn" data-lact="export" data-id="${esc(p.id)}">Export</button>
@@ -315,7 +338,7 @@ A: The answer.`;
       <div class="stats"><div>${s.ready}%<span>ready (right last time, whole pool)</span></div><div>${s.seen}<span>of ${s.total} seen</span></div><div>${s.due}<span>due now</span></div><div>${s.mastered}<span>mastered (box 3+)</span></div></div>
       <section class="block"><h2>Study tools</h2><div class="tools">${tools}</div></section>
       <div class="cols"><section class="block"><h2>Areas</h2><div class="mastery">${areas}</div></section>
-      <section class="block"><h2>Practice exams</h2>${past ? `<ul class="list">${past}</ul>` : '<p class="muted">None yet. Take one when most areas are green: it shows what the real test will feel like.</p>'}</section></div>`);
+      <section class="block"><h2>Practice exams</h2>${hasMC ? `<p><a href="#/learn/${enc(p.id)}/exam/real">Take one under real-test conditions</a> <span class="muted">(no hints)</span></p>` : ''}${past ? `<ul class="list">${past}</ul>` : '<p class="muted">None yet. Take one when most areas are green: it shows what the real test will feel like.</p>'}</section></div>`);
   }
 
   // ---------- smart practice, missed questions, flashcards ----------
@@ -328,9 +351,10 @@ A: The answer.`;
     const { p, mode, queue, i, area } = run;
     if (!queue.length) { ctx.app.innerHTML = page(p, `<div class="qcard"><p>${mode === 'missed' ? 'No missed questions: everything you have seen, you got right last time.' : 'Nothing to study here yet.'}</p><a class="btn" href="#/learn/${enc(p.id)}">Back to the topic</a></div>`); run = null; return; }
     if (i >= queue.length) return summary();
-    // Half the time a question with verified variations is asked in one of its reworded forms; the answer still
+    // Half the time a question with verified variations (or, for an official calculation, new numbers) is asked in another form; the answer still
     // counts for the original question's review schedule. Practice exams always use the original wording.
-    const q = queue[i], vs = isMC(q) ? ext(p, q).variants || [] : [];
+    const q = queue[i], g = isMC(q) && (gens[p.id] || {})[q.id], made = g && numeric(q, g);
+    const vs = isMC(q) ? [...(ext(p, q).variants || []), ...(made ? [made] : [])] : [];
     const s = run.shown = vs.length && Math.random() < 0.5 ? vs[Math.floor(Math.random() * vs.length)] : q;
     const card = mode === 'cards' || !isMC(s);
     run.order = card ? null : choiceOrder(s);
@@ -338,7 +362,7 @@ A: The answer.`;
     run.hints = 0;
     const label = { quiz: 'Smart practice', missed: 'Missed questions', cards: 'Flashcards' }[mode] + (area ? `: ${areaName(p, area)}` : '');
     ctx.app.innerHTML = page(p, `<div class="qcard">
-      <div class="qmeta"><span>${esc(label)} · ${i + 1} of ${queue.length}${i >= run.first ? ' (again)' : ''}${s !== q ? ' (variation)' : ''}</span><span>${esc(areaName(p, q.area))}</span></div>
+      <div class="qmeta"><span>${esc(label)} · ${i + 1} of ${queue.length}${i >= run.first ? ' (again)' : ''}${s === q ? '' : s.gen ? ' (new numbers)' : ' (variation)'}</span><span>${esc(areaName(p, q.area))}</span></div>
       <p class="qtext">${esc(s.q)}</p>${img(p, q)}
       ${card ? `<div id="back" hidden></div><p id="hint" class="hintbox" aria-live="polite" hidden></p><div class="qnav" id="cardnav"><button class="btn primary" data-lact="flip">Show answer <kbd>Space</kbd></button>${hintBtn}</div>`
         : `<div class="choices" role="group" aria-label="Choices">${run.order.map((ci, k) => `<button class="choice" data-lact="pick" data-k="${k}"><b>${L[k]}</b><span>${esc(s.choices[ci])}</span></button>`).join('')}</div>
@@ -404,15 +428,18 @@ A: The answer.`;
   }
 
   // ---------- practice exam: one page, scored at the end ----------
-  function startExam(p) {
+  // real: under real-test conditions, with no hints, as on the official test
+  function startExam(p, real) {
     const qs = buildExam(p), minutes = (p.exam && p.exam.minutes) || 0;
     if (!qs.length) { topic(p); return; }
-    exam = { p, qs, orders: qs.map(choiceOrder), hints: qs.map(() => 0), start: Date.now(), end: minutes ? Date.now() + minutes * 60000 : 0, done: false };
-    const me = exam;
-    ctx.app.innerHTML = page(p, `<h1 style="margin-bottom:6px">Practice exam</h1><p class="muted">${esc(examDesc(p))}. Answers are checked when you submit; leaving this page abandons the attempt. Hints are there if you are stuck (the real test has none); a hinted question counts as not yet known.</p>
+    exam = { p, qs, real: !!real, orders: qs.map(choiceOrder), hints: qs.map(() => 0), start: Date.now(), end: minutes ? Date.now() + minutes * 60000 : 0, done: false };
+    const me = exam, base = `#/learn/${enc(p.id)}/exam`;
+    ctx.app.innerHTML = page(p, `<h1 style="margin-bottom:6px">${real ? 'Practice exam: real-test conditions' : 'Practice exam'}</h1><p class="muted">${esc(examDesc(p))}. Answers are checked when you submit; leaving this page abandons the attempt. ${real
+      ? `No hints, as on the real test. <a href="${base}">Take one with hints instead</a>.`
+      : `Hints are there if you are stuck (the real test has none); a hinted question counts as not yet known. <a href="${base}/real">Take one under real-test conditions</a>.`}</p>
       <form id="examf">${qs.map((q, n) => `<fieldset class="qcard"><legend>${n + 1}. ${esc(q.q)}</legend>${img(p, q)}<div class="choices">
         ${me.orders[n].map((ci, k) => `<label class="choice"><input type="radio" name="q${n}" value="${ci}"><b>${L[k]}</b><span>${esc(q.choices[ci])}</span></label>`).join('')}</div>
-        <p id="eh${n}" class="hintbox" aria-live="polite" hidden></p><div class="qnav"><button type="button" class="btn" data-lact="ehint" data-n="${n}">Hint</button></div></fieldset>`).join('')}
+        ${real ? '' : `<p id="eh${n}" class="hintbox" aria-live="polite" hidden></p><div class="qnav"><button type="button" class="btn" data-lact="ehint" data-n="${n}">Hint</button></div>`}</fieldset>`).join('')}
       <div class="exambar"><span id="eprog">0 of ${qs.length} answered</span><span id="eclock" role="timer" aria-live="off"></span><button class="btn primary" type="submit">Submit exam</button></div></form>`);
     const form = $('#examf');
     form.addEventListener('change', () => { $('#eprog').textContent = `${form.querySelectorAll('input:checked').length} of ${qs.length} answered`; });
@@ -428,7 +455,7 @@ A: The answer.`;
     tick();
   }
   function examHint(n) {
-    if (!exam || exam.done || !exam.qs[n]) return;
+    if (!exam || exam.done || exam.real || !exam.qs[n]) return;
     const q = exam.qs[n], box = $(`#eh${n}`), t = ++exam.hints[n];
     box.hidden = false;
     if (t === 1) box.innerHTML = `<b>Hint:</b> ${esc(hintOf(exam.p, q))}`;
@@ -451,7 +478,7 @@ A: The answer.`;
     const score = picks.filter((v, n) => v === qs[n].answer).length, pass = passMark(p, qs.length), ok = score >= pass, hinted = exam.hints.filter(Boolean).length;
     qs.forEach((q, n) => { const k = keyOf(p, q); srs[k] = review(srs[k], picks[n] === q.answer && !exam.hints[n]); });   // a blank or hinted answer counts as not known
     sv('clp.learn.srs', srs);
-    exams[p.id] = [...(exams[p.id] || []), { at: Date.now(), score, total: qs.length, pass, hints: hinted }].slice(-20);
+    exams[p.id] = [...(exams[p.id] || []), { at: Date.now(), score, total: qs.length, pass, hints: hinted, real: exam.real }].slice(-20);
     sv('clp.learn.exams', exams);
     ctx.nav('learn', topicBar(p, 'exam'));
     ctx.bump();
@@ -572,7 +599,7 @@ A: The answer.`;
     else if (a === 'ehint') examHint(Number(el.dataset.n));
     else if (a === 'knew' && run && run.state === 'shown') { record(run.queue[run.i], el.dataset.v === '1'); run.state = 'shown'; next(); }
     else if (a === 'again' && run && run.state === 'done') startRun(run.p, run.again.mode, run.again.area);
-    else if (a === 'retake' && exam) startExam(exam.p);
+    else if (a === 'retake' && exam) startExam(exam.p, exam.real);
     else if (a === 'import') $('#limport').click();
     else if (a === 'export' && p) exportPack(p);
     else if (a === 'reset' && p && confirm(`Forget all progress and exam results for “${p.title}”?`)) { forget(p); topic(p); }
@@ -616,7 +643,7 @@ A: The answer.`;
     },
   });
 
-  // Routes: #/learn, #/learn/new[/title], #/learn/ai[/title], #/learn/<topic>[/quiz|missed|cards|browse[/<area>]|exam|edit|ai]
+  // Routes: #/learn, #/learn/new[/title], #/learn/ai[/title], #/learn/<topic>[/quiz|missed|cards|browse[/<area>]|exam[/real]|edit|ai]
   function view(parts, c) {
     ctx = c;
     if (!srs) {
@@ -640,11 +667,11 @@ A: The answer.`;
     const area = arg && Object.hasOwn(areasOf(p), arg) ? arg : '';
     if (mode === 'ai' && root.Learn.ai) root.Learn.ai.tools(ui(), p);
     else if (mode === 'edit' && !p.builtin) editor(p);
-    else if (mode === 'exam') startExam(p);
+    else if (mode === 'exam') startExam(p, arg === 'real');
     else if (mode === 'browse') browse(p, area);
     else if (['quiz', 'missed', 'cards'].includes(mode)) startRun(p, mode, area);
     else topic(p);
   }
 
-  root.Learn = { add, builtins, review, pickQueue, buildExam, passMark, choiceOrder, hintOf, strike, parse, toText, checkPack, cleanPack, cleanExtras, isMC, INTERVALS, IMG_HOST, dueNow, view };
+  root.Learn = { add, builtins, gens, numeric, review, pickQueue, buildExam, passMark, choiceOrder, hintOf, strike, parse, toText, checkPack, cleanPack, cleanExtras, isMC, INTERVALS, IMG_HOST, dueNow, view };
 })(typeof window !== 'undefined' ? window : globalThis);

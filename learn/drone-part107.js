@@ -3,10 +3,30 @@
 (() => {
 const R = s => `14 CFR §${s}`, PHAK = s => `Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25), ${s}`;
 const STUDY = 'Remote Pilot Study Guide (FAA-G-8082-22)', CHART = "FAA Aeronautical Chart User's Guide";
-const q = (id, area, text, choices, why, ref) => ({ id, area, q: text, choices, answer: 0, why, ref });
+// The test outline (ACS FAA-S-ACS-10B) task each question belongs to: it is the first hint, and the code the FAA prints
+// on a knowledge test report for each missed question. TRUST is not part of the ACS.
+const TASKS = { 'UA.I.A': 'General', 'UA.I.B': 'Operating Rules', 'UA.I.C': 'Remote Pilot Certification with an sUAS Rating', 'UA.I.D': 'Waivers',
+  'UA.I.E': 'Operations Over People', 'UA.I.F': 'Remote Identification', 'UA.II.A': 'Airspace Classification', 'UA.II.B': 'Airspace Operational Requirements',
+  'UA.III.A': 'Sources of Weather', 'UA.III.B': 'Effects of Weather on Performance', 'UA.IV.A': 'Loading and Performance', 'UA.V.A': 'Radio Communications Procedures',
+  'UA.V.B': 'Airport Operations', 'UA.V.C': 'Emergency Procedures', 'UA.V.D': 'Aeronautical Decision-Making', 'UA.V.E': 'Physiology', 'UA.V.F': 'Maintenance and Inspection Procedures' };
+const TAGS = { 'UA.I.A': 'reg06 reg09 reg10 reg13', 'UA.I.B': 'reg01 reg02 reg03 reg04 reg05 reg11 reg12 reg15 reg17 reg18 reg19 reg20 reg21 reg22 reg23 reg25 reg26 reg30 reg32 ops14 ops15 adm08',
+  'UA.I.C': 'reg07 reg08 reg14 reg16 reg31', 'UA.I.D': 'reg24', 'UA.I.E': 'reg28 reg29', 'UA.I.F': 'reg27 trust10',
+  'UA.II.A': 'air03 air04 air05 air06 air07 air08 air09 air11 air12 air13', 'UA.II.B': 'air01 air02 air14 air20',
+  'UA.III.A': 'wx12 wx13 wx14 wx15 wx17', 'UA.III.B': 'wx01 wx02 wx03 wx04 wx05 wx06 wx07 wx08 wx09 wx10 wx11 wx16 wx18 wx19 wx20',
+  'UA.IV.A': 'perf01 perf02 perf03 perf04 perf05 perf06 perf07 perf08', 'UA.V.A': 'ops05 ops06',
+  'UA.V.B': 'air10 air15 air16 air17 air18 air19 ops01 ops02 ops03 ops04', 'UA.V.C': 'ops08 ops10 ops12',
+  'UA.V.D': 'adm01 adm02 adm03 adm04 adm05 adm06 adm07 adm12 adm14 ops11', 'UA.V.E': 'adm09 adm10 adm11 adm13', 'UA.V.F': 'ops07 ops09 ops13 ops16' };
+const TASK_OF = Object.fromEntries(Object.entries(TAGS).flatMap(([t, ids]) => ids.split(' ').map(id => [id, t])));
+const acs = code => { const t = code.split('.').slice(0, 3).join('.'); return `ACS ${t}, ${TASKS[t]}`; };
+const q = (id, area, text, choices, why, ref) => ({ id, area, q: text, choices, answer: 0, why, ref, ...(TASK_OF[id] ? { hint: acs(TASK_OF[id]) } : {}) });
+// The FAA's published sample questions (Unmanned Aircraft General, UAG), word for word, in the FAA's own choice order,
+// with the ACS code the FAA gives each. The FAA publishes them without an answer key: each answer here is the one the
+// cited rule or handbook gives. The 13 that need chart figures from the testing supplement (FAA-CT-8080-2H) are left out.
+const faa = (n, area, code, text, choices, letter, why, ref) => ({ id: `faa${String(n).padStart(2, '0')}`, area, q: text, choices, answer: 'ABC'.indexOf(letter), why, ref,
+  hint: acs(code), src: `FAA sample question ${n} (official, word for word) · ACS ${code}` });
 Learn.add({
   id: 'drone-part107', title: 'Drone pilot: FAA Part 107 remote pilot + TRUST',
-  description: 'US commercial drone pilot knowledge (the Part 107 "Unmanned Aircraft General - Small" test: 60 questions, 2 hours, 70% to pass) plus the free TRUST test for recreational flyers. Written for practice, not taken from the FAA test bank.',
+  description: 'US commercial drone pilot knowledge (the Part 107 "Unmanned Aircraft General - Small" test: 60 questions, 2 hours, 70% to pass) plus the free TRUST test for recreational flyers. Includes the FAA\'s 33 published sample questions that need no chart figure, word for word; the rest are written for practice from the FAA\'s study material, not taken from the FAA test bank.',
   tags: ['drone', 'UAS', 'sUAS', 'Part 107', 'remote pilot', 'FAA', 'license', 'TRUST', 'recreational', 'aviation', 'airspace', 'weather'],
   // The FAA's own study materials for the test (checked 2026-12-08): what the ACS lists as the test's references.
   sources: [{ label: 'Remote Pilot Study Guide (FAA-G-8082-22)', url: 'https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/remote_pilot_study_guide.pdf' },
@@ -17,10 +37,7 @@ Learn.add({
     { label: '14 CFR Part 107', url: 'https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-107' },
     { label: 'FAA: become a certificated remote pilot', url: 'https://www.faa.gov/uas/commercial_operators/become_a_drone_pilot' },
     { label: 'FAA: recreational flyers and TRUST', url: 'https://www.faa.gov/uas/recreational_flyers' }],
-  // Where each area sits in the official test outline (ACS FAA-S-ACS-10B); shown as the first hint.
-  guide: { reg: 'ACS Area I, Regulations (UA.I)', air: 'ACS Area II, Airspace Classification and Operating Requirements (UA.II)', wx: 'ACS Area III, Weather (UA.III)',
-    perf: 'ACS Area IV, Loading and Performance (UA.IV)', ops: 'ACS Area V, Operations (UA.V)', adm: 'ACS Area V, Tasks D and E: Aeronautical Decision-Making, Physiology (UA.V.D, UA.V.E)',
-    trust: 'The exception for recreational flyers, 49 U.S.C. §44809, and the FAA recreational flyer pages' },
+  guide: { trust: 'The exception for recreational flyers, 49 U.S.C. §44809, and the FAA recreational flyer pages' },
   exam: { count: 60, passPct: 70, minutes: 120 },
   areas: { reg: 'Regulations (Part 107)', air: 'Airspace and charts', wx: 'Weather', perf: 'Loading and performance', ops: 'Operations',
     adm: 'Decision-making and human factors', trust: 'Recreational flying (TRUST)' },
@@ -278,6 +295,73 @@ Learn.add({
       'Carry proof of passing TRUST and present it to FAA or law enforcement on request.', 'FAA: recreational flyers'),
     q('trust10', 'trust', 'Does Remote ID apply to recreational flyers?', ['Yes, unless the drone weighs 0.55 lb or less or flies within an FAA-recognized identification area', 'No, it applies only to Part 107 pilots', 'Only at night', 'Only above 200 feet'],
       'Registered drones must broadcast Remote ID unless flown at a FRIA; aircraft 0.55 lb or less flown recreationally need not register.', '14 CFR Part 89'),
+    // ---- the FAA's own sample questions (see faa() above) ----
+    faa(1, 'wx', 'UA.III.B.K1d', 'What are characteristics of a moist, unstable air mass?', ['Turbulence and showery precipitation.', 'Poor visibility and smooth air.', 'Haze and smoke.'], 'A',
+      'Unstable air rises: cumuliform clouds, turbulence and showery precipitation.', PHAK('Weather Theory')),
+    faa(2, 'reg', 'UA.I.B.K16', 'According to 14 CFR part 107, how may a remote pilot operate an unmanned aircraft in Class C airspace?', ['The remote pilot must have prior authorization from the Air Traffic Control (ATC) facility having jurisdiction over that airspace.', 'The remote pilot must monitor the Air Traffic Control (ATC) frequency from launch to recovery.', 'The remote pilot must contact the Air Traffic Control (ATC) facility after launching the unmanned aircraft.'], 'A',
+      'Class B, C, D and surface Class E airspace need prior ATC authorization.', R('107.41')),
+    faa(3, 'air', 'UA.II.A.K1b', 'According to 14 CFR part 107 the remote pilot in command (PIC) of a small unmanned aircraft planning to operate within Class C airspace', ['must use a visual observer.', 'is required to file a flight plan.', 'is required to receive ATC authorization.'], 'C',
+      'Operations in Class C airspace need prior authorization from ATC.', R('107.41')),
+    faa(4, 'wx', 'UA.III.B.K1a', 'What effect does high density altitude have on the efficiency of a UA propeller?', ['Propeller efficiency is increased.', 'Propeller efficiency is decreased.', 'Density altitude does not affect propeller efficiency.'], 'B',
+      'Thinner air gives the propeller less air to work with, so it produces less thrust.', PHAK('Aircraft Performance')),
+    faa(6, 'reg', 'UA.I.B.K14a', 'Which technique should a remote pilot use to scan for traffic? A remote pilot should', ['systematically focus on different segments of the sky for short intervals.', 'concentrate on relative movement detected in the peripheral vision area.', 'continuously scan the sky from right to left.'], 'A',
+      'The eyes detect objects only when they stop and focus: scan in short, regularly spaced eye movements, segment by segment.', PHAK('Aeromedical Factors')),
+    faa(11, 'ops', 'UA.V.B.K6b', 'The most comprehensive information on a given airport is provided by', ['the Chart Supplements U.S. (formerly Airport Facility Directory).', 'Notices to Airmen (NOTAMS).', 'Terminal Area Chart (TAC).'], 'A',
+      'The Chart Supplement lists each airport’s runways, frequencies, services and remarks.', PHAK('Navigation')),
+    faa(12, 'adm', 'UA.V.D.K4', 'Identify the hazardous attitude or characteristic a remote pilot displays while taking risks in order to impress others?', ['Impulsivity.', 'Invulnerability.', 'Macho.'], 'C',
+      'Taking risks to show off is the macho attitude; its antidote is "Taking chances is foolish."', PHAK('Aeronautical Decision-Making')),
+    faa(15, 'adm', 'UA.V.D.K2', 'When adapting crew resource management (CRM) concepts to the operation of a small UA, CRM must be integrated into', ['the flight portion only.', 'all phases of the operation.', 'the communications only.'], 'B',
+      'CRM applies from planning through post-flight, to everyone involved.', STUDY),
+    faa(16, 'adm', 'UA.V.D.K4', 'You have been hired as a remote pilot by a local TV news station to film breaking news with a small UA. You expressed a safety concern and the station manager has instructed you to "fly first, ask questions later." What type of hazardous attitude does this attitude represent?', ['Machismo.', 'Invulnerability.', 'Impulsivity.'], 'C',
+      'Acting before thinking ("Do it quickly!") is impulsivity; its antidote is "Not so fast. Think first."', PHAK('Aeronautical Decision-Making')),
+    faa(17, 'adm', 'UA.V.D.K1', 'A local TV station has hired a remote pilot to operate their small UA to cover news stories. The remote pilot has had multiple near misses with obstacles on the ground and two small UAS accidents. What would be a solution for the news station to improve their operating safety culture?', ['The news station should implement a policy of no more than five crashes/incidents within 6 months.', 'The news station does not need to make any changes; there are times that an accident is unavoidable.', 'The news station should recognize hazardous attitudes and situations and develop standard operating procedures that emphasize safety.'], 'C',
+      'A safety culture recognizes hazards and attitudes and writes procedures that put safety first.', PHAK('Aeronautical Decision-Making')),
+    faa(19, 'ops', 'UA.V.C.K1', 'To avoid a possible collision with a manned airplane, you estimate that your small UA climbed to an altitude greater than 600 feet AGL. To whom must you report the deviation?', ['Air Traffic Control.', 'The National Transportation Safety Board.', 'Upon request of the Federal Aviation Administration.'], 'C',
+      'A remote pilot who deviates from Part 107 in an emergency must send a written report to the FAA when the FAA asks for one.', R('107.21')),
+    faa(20, 'perf', 'UA.IV.A.K1a', 'When operating an unmanned airplane, the remote pilot should consider that the load factor on the wings may be increased any time', ['the CG is shifted rearward to the aft CG limit.', 'the airplane is subjected to maneuvers other than straight-and-level flight.', 'the gross weight is reduced.'], 'B',
+      'Turns, pull-ups and gusts all raise the load factor above 1 G.', PHAK('Aerodynamics of Flight')),
+    faa(21, 'perf', 'UA.IV.A.K1b', 'A stall occurs when the smooth airflow over the unmanned airplane’s wing is disrupted and the lift degenerates rapidly. This is caused when the wing', ['exceeds the maximum speed.', 'exceeds maximum allowable operating weight.', 'exceeds its critical angle of attack.'], 'C',
+      'A wing stalls at its critical angle of attack, whatever the speed or weight.', PHAK('Aerodynamics of Flight')),
+    faa(22, 'adm', 'UA.V.D.K1', 'Safety is an important element for a remote pilot to consider prior to operating an unmanned aircraft system. To prevent the final "link" in the accident chain, a remote pilot must consider which methodology?', ['Crew Resource Management.', 'Safety Management System.', 'Risk Management.'], 'C',
+      'Risk management identifies hazards and breaks the chain of events before it ends in an accident.', PHAK('Aeronautical Decision-Making')),
+    faa(23, 'adm', 'UA.V.E.K5', 'You are a remote pilot for a co-op energy service provider. You are to use your UA to inspect power lines in a remote area 15 hours away from your home office. After the drive, fatigue impacts your abilities to complete your assignment on time. Fatigue can be recognized', ['easily by an experienced pilot.', 'as being in an impaired state.', 'by an ability to overcome sleep deprivation.'], 'B',
+      'Fatigue impairs judgment and reaction time like alcohol does; experience does not make it easy to notice in yourself.', PHAK('Aeromedical Factors')),
+    faa(27, 'reg', 'UA.I.B.K9', 'According to 14 CFR part 107, what is required to operate a small UA within 30 minutes after official sunset?', ['Use of anti-collision lights.', 'Must be operated in a rural area.', 'Use of a transponder.'], 'A',
+      'In civil twilight (30 minutes before sunrise and after sunset) the aircraft needs anti-collision lights visible for 3 statute miles.', R('107.29')),
+    faa(28, 'perf', 'UA.IV.A.K1b', 'To ensure that the unmanned aircraft center of gravity (CG) limits are not exceeded, follow the aircraft loading instructions specified in the', ["Pilot's Operating Handbook or UAS Flight Manual.", 'Aeronautical Information Manual (AIM).', 'Aircraft Weight and Balance Handbook.'], 'A',
+      'Loading limits come from the manufacturer’s handbook or flight manual for that aircraft.', PHAK('Weight and Balance')),
+    faa(29, 'reg', 'UA.I.B.K20', 'According to 14 CFR part 107, who is responsible for determining the performance of a small unmanned aircraft?', ['Remote pilot-in-command.', 'Manufacturer.', 'Owner or operator.'], 'A',
+      'The remote PIC is responsible for the operation, including knowing the aircraft’s performance before flight.', R('107.19')),
+    faa(32, 'ops', 'UA.V.F.K1', 'Under what condition should the operator of a small UA establish scheduled maintenance protocol?', ['When the manufacturer does not provide a maintenance schedule.', 'UAS does not need a required maintenance schedule.', 'When the FAA requires you to, following an accident.'], 'A',
+      'Without a manufacturer’s schedule, the operator should set up one based on the aircraft and how it is used.', 'Advisory Circular 107-2'),
+    faa(33, 'ops', 'UA.V.F.K2', 'According to 14 CFR part 107, the responsibility to inspect the small UAS to ensure it is in a safe operating condition rests with the', ['remote pilot-in-command.', 'visual observer.', 'owner of the small UAS.'], 'A',
+      'The remote PIC must check that the small UAS is in a condition for safe operation before each flight.', R('107.49')),
+    faa(34, 'reg', 'UA.I.B.K1', 'According to 14 CFR part 48, when would a small UA owner not be permitted to register it?', ['If the owner is less than 13 years of age.', 'All persons must register their small UA.', "If the owner does not have a valid United States driver's license."], 'A',
+      'Someone at least 13 years old must register a small UA owned by a younger person.', '14 CFR §48.25'),
+    faa(35, 'reg', 'UA.I.B.K1', 'According to 14 CFR part 48, when must a person register a small UA with the Federal Aviation Administration?', ['All civilian small UAs weighing greater than .55 pounds must be registered regardless of its intended use.', 'When the small UA is used for any purpose other than as a model aircraft.', 'Only when the operator will be paid for commercial services.'], 'A',
+      'Registration under Part 48 depends on weight, not purpose: over 0.55 lb must be registered.', '14 CFR Part 48'),
+    faa(36, 'adm', 'UA.V.E.K2', 'Which is true regarding the presence of alcohol within the human body?', ['A small amount of alcohol increases vision acuity.', 'Consuming an equal amount of water will increase the destruction of alcohol and alleviate a hangover.', 'Judgment and decision-making abilities can be adversely affected by even small amounts of alcohol.'], 'C',
+      'Even small amounts of alcohol impair judgment; only time removes it from the body.', PHAK('Aeromedical Factors')),
+    faa(37, 'ops', 'UA.V.C.K1', 'When using a small UA in a commercial operation, who is responsible for briefing the participants about emergency procedures?', ['The FAA inspector-in-charge.', 'The lead visual observer.', 'The remote PIC.'], 'C',
+      'Before flight the remote PIC must brief everyone directly participating, including on emergency procedures.', R('107.49')),
+    faa(38, 'wx', 'UA.III.B.K1c', 'What are the characteristics of stable air?', ['Good visibility and steady precipitation.', 'Poor visibility and steady precipitation.', 'Poor visibility and intermittent precipitation.'], 'B',
+      'Stable air holds haze and smoke near the ground and brings stratiform clouds with steady precipitation.', PHAK('Weather Theory')),
+    faa(39, 'wx', 'UA.III.B.K1j', 'You have received an outlook briefing from flight service through 1800wxbrief.com. The briefing indicates you can expect a low-level temperature inversion with high relative humidity. What weather conditions would you expect?', ['Smooth air, poor visibility, fog, haze, or low clouds.', 'Light wind shear, poor visibility, haze, and light rain.', 'Turbulent air, poor visibility, fog, low stratus type clouds, and showery precipitation.'], 'A',
+      'An inversion traps moist air and particles near the surface: smooth air, fog, haze and low clouds.', PHAK('Weather Theory')),
+    faa(40, 'reg', 'UA.I.B.K25', "When may a remote pilot reduce the intensity of an aircraft's lights during a night flight?", ["At no time may the lights of an sUAS be reduced in intensity at night.", 'When a manned aircraft is in the vicinity of the sUAS.', "When it is in the interest of safety to dim the aircraft's lights."], 'C',
+      'The remote PIC may dim, but not turn off, the anti-collision lighting when that is in the interest of safety.', R('107.29')),
+    faa(41, 'reg', 'UA.I.F.K1', 'What must a person, who is manipulating the controls of a small unmanned aircraft, do if the standard remote identification fails during a flight?', ['Land the aircraft as soon as practicable.', 'Notify the nearest FAA Air Traffic facility.', "Activate the aircraft's navigation lights."], 'A',
+      'If standard Remote ID stops working in flight, the aircraft must land as soon as practicable.', '14 CFR Part 89'),
+    faa(42, 'reg', 'UA.I.B.K1', "Where must a small unmanned aircraft's serial number be listed when using either standard remote identification or a broadcast module?", ["The aircraft's Document of Compliance.", "The manufacturer's Method of Compliance.", 'The Certificate of Aircraft Registration.'], 'C',
+      'The Remote ID serial number (of the aircraft or of the broadcast module) goes on the Certificate of Aircraft Registration.', '14 CFR Part 89'),
+    faa(43, 'adm', 'UA.V.E.K8', 'When preparing for a night flight, what should an sUAS pilot be aware of after assembling and conducting a preflight of an aircraft while using a bright flashlight or worklight?', ["Once adapted to darkness, a person's eyes are relatively immune to bright lights.", "It takes approximately 30 minutes for a person's eyes to fully adapt to darkness.", "The person should use a flash light equipped with LED lights to facilitate their night vision."], 'B',
+      'Full dark adaptation takes about 30 minutes, and one bright light undoes it.', PHAK('Aeromedical Factors')),
+    faa(44, 'reg', 'UA.I.E.K3a', 'To conduct Category 1 operations, a remote pilot in command must use a small unmanned aircraft that weighs', ['0.55 pounds or less.', '0.65 pounds or less.', '0.75 pounds or less.'], 'A',
+      'Category 1 is for aircraft of 0.55 lb or less, including everything on board.', R('107.110')),
+    faa(45, 'reg', 'UA.I.E.K3d', 'Which Category of small unmanned aircraft must have an airworthiness certificate issued by the FAA?', ['4.', '3.', '2.'], 'A',
+      'Category 4 aircraft need an airworthiness certificate; Categories 2 and 3 use a declaration of compliance instead.', R('107.140')),
+    faa(46, 'air', 'UA.II.A.K3', 'Your surveying company is a title sponsor for a race team at the Indianapolis 500. To promote your new aerial surveying department, you decide to video part of the race using a small UA. The FAA has issued a Temporary Flight Restriction (TFR) for the race in the area you plan to fly. In this situation', ['you may fly your drone in the TFR since your company is sponsoring a team at the race.', 'the TFR applies to all aircraft; you may not fly in the area without a Certificate of Waiver or Authorization.', 'flying your drone is allowed if you notify all non-participating people of the closed course UA operation.'], 'B',
+      'A TFR applies to every aircraft, drones included; sponsorship does not exempt you.', STUDY),
   ],
 });
 })();

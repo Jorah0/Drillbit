@@ -59,14 +59,22 @@ Study for a license or exam, or any topic you add, with multiple-choice question
 | Topic | Questions | Practice exam |
 |---|---|---|
 | Amateur radio: FCC Technician (Element 2) | 409: the complete official 2026–2030 pool, with its 3 figures | 35 questions, one per group, as on the real exam; 26 to pass |
-| Drone pilot: FAA Part 107 + TRUST | 120 written for this app from the FAA's official material, each with an explanation and a source | 60 questions, 2 hours, 70% to pass |
+| Drone pilot: FAA Part 107 + TRUST | 153: the FAA's 33 published sample questions that need no chart figure, word for word, and 120 written for this app from the FAA's official material, each with an explanation, a source and its ACS task | 60 questions, 2 hours, 70% to pass |
 
 - **Study tools** for every topic: *Smart practice* (rounds of 10 with spaced review: due questions, then new ones, misses
   asked again at the end), *Practice exam*, *Flashcards*, *Missed questions*, *Question bank* and *AI tools*. Answer order
   is shuffled so you learn answers, not letters. Keys: 1–6 answer, H hint, Enter next, Space flips a card.
+- **Practice exams** come in two kinds: with hints, or under *real-test conditions* (no hints, as on the official test;
+  link on the exam page and the topic page, route `#/learn/<topic>/exam/real`). Past results say which kind each was.
+- **Certification pools stay official.** The real test asks only the official questions, so a built-in pool gets no AI
+  "More questions": only verified variations of its own questions, used in practice and never in exams. The radio pool's
+  calculation questions (Ohm's law T5D04–12, power T5C09–11, decibels T5B09–11) are also asked with new numbers: the
+  official wording, new values, the answer worked out exactly (`learn/ham-calc.js`). Verify checks that each template,
+  given the official numbers, gives back the official question and its official answer.
 - **Hints** on every question, in practice, flashcards and practice exams. The first hint says where the answer is in the
-  official material: the pool's syllabus group title and the 47 CFR Part 97 rule for radio; the ACS area of operation
-  (FAA-S-ACS-10B) and the regulation or handbook chapter for drones. A hint part that would name the answer is left out.
+  official material: the pool's syllabus group title and the 47 CFR Part 97 rule for radio; the ACS task
+  (FAA-S-ACS-10B, e.g. "ACS UA.V.B") and the regulation or handbook chapter for drones. A hint part that would name the
+  answer is left out; the 34 radio questions whose answer is in their group's title have a written hint of their own.
   The second hint strikes out half the wrong choices (always leaving one), or shows the answer's first letters on a
   flashcard. An answer given after a hint counts as not yet known, so it comes back the next day; exam results say how
   many questions were hinted.
@@ -78,7 +86,7 @@ Study for a license or exam, or any topic you add, with multiple-choice question
 - **Your own topics**: *New topic* takes questions in plain text (`## Area`, `Q:`, `* right`, `- wrong`, `A:` for a
   flashcard, optional `Why:`, `Ref:` and `Hint:`). Topics are exported and imported as JSON files to back them up or share them.
 - **AI tools** (optional, only when you press a button): plan a new topic's areas and fill it with questions, write more
-  questions for a topic, write reworded *answer variations* of questions (asked in place of the original about half the
+  questions for one of your topics, write reworded *answer variations* of questions (asked in place of the original about half the
   time in practice, never in practice exams), and attach a free picture from Wikimedia Commons to a question.
   The writer is told the topic's official study material (a built-in topic's sources; for a new topic, the official
   handbooks the plan names, which you can edit) and writes a hint for each question; the fact check rejects a question
@@ -95,6 +103,11 @@ Study for a license or exam, or any topic you add, with multiple-choice question
     different verifier model makes the second solve more independent. Each question costs about four model calls.
   - **Ollama**: Ollama refuses pages opened as files, so serve the folder (`python -m http.server 8000`, then open
     <http://localhost:8000>) or start Ollama with `OLLAMA_ORIGINS=*`. Picture checks need a vision model.
+  - **Check with a real model**: `node scripts/ai-check.mjs [--topic drone-part107] [--model mistral-small3.2:24b-48k] [--write]`
+    blind-solves every question of a built-in topic with a local Ollama model, through the page's own code, and lists each
+    disagreement with the stored answer; `--write` also writes 2 new questions and runs them through all four checks. A
+    model's answer is a second opinion, not proof: check each disagreement against the cited source. A call that fails is
+    reported as a failure, not as a disagreement.
 - Rebuild the radio pool from a newer NCVEC release: `pdftotext -layout pool.pdf pool.txt` then
   `node scripts/ham-pool.mjs pool.txt`. The pool is public domain (NCVEC). FAA rules change: check faa.gov/uas before a test.
 
@@ -143,9 +156,10 @@ harness.js            engine: problem registry, starter code per language, runne
 problems/*.js         problem data: core-*, languages*, debug, sql, concepts; generators.js adds fresh-test generators
 learn.js              Learning Center: spaced review, exams, question format, topics, extras (engine half has no DOM)
 learn-ai.js           AI writing, the verification pipeline, Wikimedia Commons pictures, AI settings
-learn/*.js            built-in topics (learn/ham-technician.js is generated); learn/figures/ the radio pool's diagrams
+learn/*.js            built-in topics (learn/ham-technician.js is generated; learn/ham-calc.js gives its calculations new numbers); learn/figures/ the radio pool's diagrams
 scripts/ham-pool.mjs  builds learn/ham-technician.js from the NCVEC pool text
 scripts/verify.mjs    the one check (below)
+scripts/ai-check.mjs  checks a built-in topic against a real local model (not part of verify)
 scripts/catalog.mjs   the "from your code" generator
 logo.svg              logo and favicon
 ```
@@ -180,8 +194,8 @@ For the Learning Center it checks every built-in topic's shape and figures, the 
 question format and its errors, the cleaning of imported files, and the AI verification pipeline against a scripted model
 (a wrong or unsure blind solve, a rejected fact check or a failed call must each stop an item). No real model or
 Wikimedia search is called.
-C++ (`g++`), Go (`go`) and TypeScript (`npm i -D typescript`) are checked when installed and reported as SKIPPED
-otherwise. A skip is not a pass.
+TypeScript is checked with the local compiler from `npm install` (pinned to 5.9.3, the version the page loads). C++
+(`g++`) and Go (`go`) are checked when installed and reported as SKIPPED otherwise. A skip is not a pass.
 
 ## Known limits
 

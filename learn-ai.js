@@ -19,8 +19,9 @@
   const SCHEMA = {
     outline: obj({ title: str, description: str, tags: list(str), sources: list(str), areas: list(obj({ name: str, focus: str })) }),
     questions: obj({ questions: list(obj({ q: str, correct: str, wrong: list(str), why: str, source: str, hint: str })) }),
-    solve: obj({ letter: { type: 'string', enum: [...L] }, confidence: { type: 'string', enum: ['high', 'medium', 'low'] }, reasoning: str }),
-    audit: obj({ verdict: { type: 'string', enum: ['accept', 'reject'] }, problems: list(str) }),
+    // Reasoning first: structured output is written in property order, so the model thinks before it commits.
+    solve: obj({ reasoning: str, letter: { type: 'string', enum: [...L] }, confidence: { type: 'string', enum: ['high', 'medium', 'low'] } }),
+    audit: obj({ problems: list(str), verdict: { type: 'string', enum: ['accept', 'reject'] } }),
     queries: obj({ queries: list(str) }),
     image: obj({ relevant: { type: 'boolean' }, accurate: { type: 'boolean' }, misleading: { type: 'boolean' }, notes: str }),
     ping: obj({ ok: { type: 'boolean' } }),
@@ -321,12 +322,12 @@ Hint: ${c.hint || '(none)'}` });
     const names = U.areasOf(p), areas = Object.entries(names);
     const areaSel = all => `<select name="area">${all ? '<option value="">All areas</option>' : ''}${areas.map(([k, v]) => `<option value="${U.esc(k)}">${U.esc(v)}</option>`).join('')}</select>`;
     U.ctx.app.innerHTML = U.page(p, `<h1 style="margin-bottom:6px">AI tools</h1>
-      <p class="muted">Everything here is checked before you can add it: two blind solves without the answer key plus a fact check for questions and variations, and a vision check for images.${p.builtin ? ' This is an official question pool, so new questions go into a separate topic of yours, and variations appear only in practice, never in practice exams.' : ''}</p>
+      <p class="muted">Everything here is checked before you can add it: two blind solves without the answer key plus a fact check for questions and variations, and a vision check for images.${p.builtin ? ' This is an official question pool and the real test asks only these questions, so the AI writes no new ones here: a variation rewords an official question, keeps its answer, and appears only in practice, never in practice exams.' : ''}</p>
       ${settingsHtml()}
       <div class="cols">
-        <form id="aimore" class="lform qcard"><h2>More questions</h2>
+        ${p.builtin ? '' : `<form id="aimore" class="lform qcard"><h2>More questions</h2>
           <div class="row3"><label>Area ${areaSel(false)}</label><label>How many <input type="number" name="count" min="1" max="15" value="5"></label></div>
-          <label>Notes for the writer <input name="notes" maxlength="400"></label>${jobBar}</form>
+          <label>Notes for the writer <input name="notes" maxlength="400"></label>${jobBar}</form>`}
         <form id="aivar" class="lform qcard"><h2>Answer variations</h2>
           <p class="muted">Rewords questions with new distractors, so you learn the fact rather than the wording. A variation shares its original's review schedule.</p>
           <div class="row3"><label>Area ${areaSel(true)}</label><label>Which questions <select name="which"><option value="missed">Ones I missed</option><option value="random">Random</option></select></label>
@@ -340,11 +341,10 @@ Hint: ${c.hint || '(none)'}` });
         <div id="aiimgs" class="imgs"></div></section>`);
     wireSettings();
     const sources = (p.sources || []).map(x => x.label), main = wireCommon(), context = `${p.title}${p.description ? `: ${p.description}` : ''}${official(sources)}`;
-    $('#aimore').addEventListener('submit', e => {
+    if (!p.builtin) $('#aimore').addEventListener('submit', e => {   // official pools get variations only
       e.preventDefault();
       const f = e.target, area = f.area.value, count = Math.min(15, Math.max(1, +f.count.value || 5));
-      target = { kind: 'topic', pack: p.builtin ? U.mine().find(x => x.extends === p.id) || null : p, extends: p.id, areaNames: names,
-        meta: { title: `${p.title.split(':')[0]}: extra AI questions`, description: `Extra questions for “${p.title}”, written and verified by AI.`, tags: p.tags || [] } };
+      target = { kind: 'topic', pack: p, areaNames: names };
       runJob(f, async ask => (await generate(ask, { topic: p.title, area: names[area] || area, count, notes: f.notes.value.trim(), sources, avoid: p.questions.filter(q => q.area === area).map(q => q.q) }))
         .map(c => ({ c, area, label: names[area] || area })), context);
     });
@@ -405,7 +405,7 @@ Hint: ${c.hint || '(none)'}` });
       location.hash = `#/learn/${encodeURIComponent(target.pack.id)}/browse`;
       return;
     }
-    const base = target.pack || { title: target.meta.title, description: target.meta.description, tags: target.meta.tags, areas: {}, questions: [], exam: { count: 20, passPct: 70, minutes: 0 }, ...(target.extends ? { extends: target.extends } : {}) };
+    const base = target.pack || { title: target.meta.title, description: target.meta.description, tags: target.meta.tags, areas: {}, questions: [], exam: { count: 20, passPct: 70, minutes: 0 } };
     const areas = { ...(base.areas || {}) };
     const qs = keep.map((x, i) => {
       areas[x.area] = areas[x.area] || (target.areaNames && target.areaNames[x.area]) || x.area;
@@ -418,6 +418,7 @@ Hint: ${c.hint || '(none)'}` });
   // learn.js routes #/learn/ai[/title] to studio() and #/learn/<topic>/ai to tools(). The pipeline is exported for verify.
   Learn.ai = {
     SCHEMA, outline, generate, variations, verify, solve, audit, sane, commons, imageQueries, checkImage, each, IMG_HOST,
+    asker,   // the real Claude/Ollama client, for scripts/ai-check.mjs
     studio: (ui, title) => { U = ui; cfg = loadCfg(); studio(title); },
     tools: (ui, p) => { U = ui; cfg = loadCfg(); tools(p); },
   };
