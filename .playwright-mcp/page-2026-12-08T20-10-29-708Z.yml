@@ -1,0 +1,687 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - link "DrillBit dashboard" [ref=e3] [cursor=pointer]:
+      - /url: "#/"
+      - text: DrillBit
+    - navigation "Sections" [ref=e4]:
+      - link "Dashboard" [ref=e5] [cursor=pointer]:
+        - /url: "#/"
+      - link "Code" [ref=e6] [cursor=pointer]:
+        - /url: "#/python"
+      - link "Learn" [ref=e7] [cursor=pointer]:
+        - /url: "#/learn"
+    - navigation "In this section" [ref=e8]:
+      - generic [ref=e9]: Amateur radio
+      - link "Overview" [ref=e10] [cursor=pointer]:
+        - /url: "#/learn/ham-technician"
+      - link "Practice" [ref=e11] [cursor=pointer]:
+        - /url: "#/learn/ham-technician/quiz"
+      - link "Exam" [ref=e12] [cursor=pointer]:
+        - /url: "#/learn/ham-technician/exam"
+      - link "Flashcards" [ref=e13] [cursor=pointer]:
+        - /url: "#/learn/ham-technician/cards"
+      - link "Missed" [ref=e14] [cursor=pointer]:
+        - /url: "#/learn/ham-technician/missed"
+      - link "Bank" [ref=e15] [cursor=pointer]:
+        - /url: "#/learn/ham-technician/browse"
+      - link "AI" [ref=e16] [cursor=pointer]:
+        - /url: "#/learn/ham-technician/ai"
+      - generic [ref=e17]:
+        - img "0%" [ref=e18]
+        - text: 0% ready
+    - generic [ref=e19]:
+      - generic [ref=e20]: Timer
+      - combobox "Timer" [ref=e21]:
+        - option "off" [selected]
+        - option "15"
+        - option "25"
+        - option "40"
+  - main [ref=e23]:
+    - paragraph [ref=e24]:
+      - link "Learning Center" [ref=e25] [cursor=pointer]:
+        - /url: "#/learn"
+      - text: /
+      - 'link "Amateur radio: FCC Technician license (Element 2)" [ref=e26] [cursor=pointer]':
+        - /url: "#/learn/ham-technician"
+    - 'heading "Practice exam: real-test conditions" [level=1] [ref=e27]'
+    - paragraph [ref=e28]:
+      - text: 35 questions, one per group, untimed, pass at 26. Answers are checked when you submit; leaving this page abandons the attempt. No hints, as on the real test.
+      - link "Take one with hints instead" [ref=e29] [cursor=pointer]:
+        - /url: "#/learn/ham-technician/exam"
+      - text: .
+    - generic [ref=e30]:
+      - group "1. On which of the following HF frequencies can automatically controlled amateur propagation beacons be found?" [ref=e31]:
+        - generic [ref=e33]:
+          - generic [ref=e34] [cursor=pointer]:
+            - radio "A On ten meters, between 28.200 MHz and 28.300 MHz" [ref=e35]
+            - generic [ref=e36]: A
+            - generic [ref=e37]: On ten meters, between 28.200 MHz and 28.300 MHz
+          - generic [ref=e38] [cursor=pointer]:
+            - radio "B Anywhere, if they are registered with the FCC" [ref=e39]
+            - generic [ref=e40]: B
+            - generic [ref=e41]: Anywhere, if they are registered with the FCC
+          - generic [ref=e42] [cursor=pointer]:
+            - radio "C Anywhere in the Technician portion of 10 meters" [ref=e43]
+            - generic [ref=e44]: C
+            - generic [ref=e45]: Anywhere in the Technician portion of 10 meters
+          - generic [ref=e46] [cursor=pointer]:
+            - radio "D In a specific portion of each of the HF Technician bands" [ref=e47]
+            - generic [ref=e48]: D
+            - generic [ref=e49]: In a specific portion of each of the HF Technician bands
+      - group "2. Which frequency is in the 6-meter amateur band?" [ref=e50]:
+        - generic [ref=e52]:
+          - generic [ref=e53] [cursor=pointer]:
+            - radio "A 52.525 MHz" [ref=e54]
+            - generic [ref=e55]: A
+            - generic [ref=e56]: 52.525 MHz
+          - generic [ref=e57] [cursor=pointer]:
+            - radio "B 28.50 MHz" [ref=e58]
+            - generic [ref=e59]: B
+            - generic [ref=e60]: 28.50 MHz
+          - generic [ref=e61] [cursor=pointer]:
+            - radio "C 49.00 MHz" [ref=e62]
+            - generic [ref=e63]: C
+            - generic [ref=e64]: 49.00 MHz
+          - generic [ref=e65] [cursor=pointer]:
+            - radio "D 222.15 MHz" [ref=e66]
+            - generic [ref=e67]: D
+            - generic [ref=e68]: 222.15 MHz
+      - group "3. What types of international communications are FCC-licensed amateur radio stations permitted to make?" [ref=e69]:
+        - generic [ref=e71]:
+          - generic [ref=e72] [cursor=pointer]:
+            - radio "A Communications incidental to the purposes of the Amateur Radio Service and remarks of a personal character" [ref=e73]
+            - generic [ref=e74]: A
+            - generic [ref=e75]: Communications incidental to the purposes of the Amateur Radio Service and remarks of a personal character
+          - generic [ref=e76] [cursor=pointer]:
+            - radio "B Communications incidental to conducting business or remarks of a personal nature" [ref=e77]
+            - generic [ref=e78]: B
+            - generic [ref=e79]: Communications incidental to conducting business or remarks of a personal nature
+          - generic [ref=e80] [cursor=pointer]:
+            - radio "C Any communications that would be permitted by an international broadcast station" [ref=e81]
+            - generic [ref=e82]: C
+            - generic [ref=e83]: Any communications that would be permitted by an international broadcast station
+          - generic [ref=e84] [cursor=pointer]:
+            - radio "D Only communications incidental to contest exchanges; all other communications are prohibited" [ref=e85]
+            - generic [ref=e86]: D
+            - generic [ref=e87]: Only communications incidental to contest exchanges; all other communications are prohibited
+      - group "4. Which of the following is an example of an auxiliary station?" [ref=e88]:
+        - generic [ref=e90]:
+          - generic [ref=e91] [cursor=pointer]:
+            - radio "A A second station utilized in multi-operator contest stations" [ref=e92]
+            - generic [ref=e93]: A
+            - generic [ref=e94]: A second station utilized in multi-operator contest stations
+          - generic [ref=e95] [cursor=pointer]:
+            - radio "B A backup radio for emergency use in case the main station radio fails" [ref=e96]
+            - generic [ref=e97]: B
+            - generic [ref=e98]: A backup radio for emergency use in case the main station radio fails
+          - generic [ref=e99] [cursor=pointer]:
+            - radio "C A station sending one-way transmissions between a remote repeater receiver and the main repeater transmitter" [ref=e100]
+            - generic [ref=e101]: C
+            - generic [ref=e102]: A station sending one-way transmissions between a remote repeater receiver and the main repeater transmitter
+          - generic [ref=e103] [cursor=pointer]:
+            - radio "D A station used in the Military Auxiliary Radio System for linking government and amateur stations in a digital network" [ref=e104]
+            - generic [ref=e105]: D
+            - generic [ref=e106]: A station used in the Military Auxiliary Radio System for linking government and amateur stations in a digital network
+      - group "5. What is a control operator as defined in Part 97?" [ref=e107]:
+        - generic [ref=e109]:
+          - generic [ref=e110] [cursor=pointer]:
+            - radio "A An amateur operator designated by the licensee of a station to be responsible for transmissions and FCC rules compliance at that station" [ref=e111]
+            - generic [ref=e112]: A
+            - generic [ref=e113]: An amateur operator designated by the licensee of a station to be responsible for transmissions and FCC rules compliance at that station
+          - generic [ref=e114] [cursor=pointer]:
+            - radio "B The person speaking or otherwise communicating messages over an amateur station" [ref=e115]
+            - generic [ref=e116]: B
+            - generic [ref=e117]: The person speaking or otherwise communicating messages over an amateur station
+          - generic [ref=e118] [cursor=pointer]:
+            - radio "C An amateur operator identified in the FCC database as responsible for transmissions and FCC rules compliance at a station license location" [ref=e119]
+            - generic [ref=e120]: C
+            - generic [ref=e121]: An amateur operator identified in the FCC database as responsible for transmissions and FCC rules compliance at a station license location
+          - generic [ref=e122] [cursor=pointer]:
+            - radio "D The person who is the licensee of an amateur station" [ref=e123]
+            - generic [ref=e124]: D
+            - generic [ref=e125]: The person who is the licensee of an amateur station
+      - group "6. What is the definition of third-party communications?" [ref=e126]:
+        - generic [ref=e128]:
+          - generic [ref=e129] [cursor=pointer]:
+            - radio "A Operation when the transmitting equipment is licensed to a person other than the control operator" [ref=e130]
+            - generic [ref=e131]: A
+            - generic [ref=e132]: Operation when the transmitting equipment is licensed to a person other than the control operator
+          - generic [ref=e133] [cursor=pointer]:
+            - radio "B A message from a control operator to another amateur station control operator on behalf of another person" [ref=e134]
+            - generic [ref=e135]: B
+            - generic [ref=e136]: A message from a control operator to another amateur station control operator on behalf of another person
+          - generic [ref=e137] [cursor=pointer]:
+            - radio "C Temporary authorization for an unlicensed person to transmit on the amateur bands for technical experiments" [ref=e138]
+            - generic [ref=e139]: C
+            - generic [ref=e140]: Temporary authorization for an unlicensed person to transmit on the amateur bands for technical experiments
+          - generic [ref=e141] [cursor=pointer]:
+            - radio "D Amateur radio communications where three stations are in communications with one another" [ref=e142]
+            - generic [ref=e143]: D
+            - generic [ref=e144]: Amateur radio communications where three stations are in communications with one another
+      - group "7. What is a band plan, beyond the privileges established by the FCC?" [ref=e145]:
+        - generic [ref=e147]:
+          - generic [ref=e148] [cursor=pointer]:
+            - radio "A A voluntary guideline for using different modes or activities within an amateur band" [ref=e149]
+            - generic [ref=e150]: A
+            - generic [ref=e151]: A voluntary guideline for using different modes or activities within an amateur band
+          - generic [ref=e152] [cursor=pointer]:
+            - radio "B A list of operating schedules" [ref=e153]
+            - generic [ref=e154]: B
+            - generic [ref=e155]: A list of operating schedules
+          - generic [ref=e156] [cursor=pointer]:
+            - radio "C A list of available net frequencies" [ref=e157]
+            - generic [ref=e158]: C
+            - generic [ref=e159]: A list of available net frequencies
+          - generic [ref=e160] [cursor=pointer]:
+            - radio "D A plan devised by a club to indicate frequency band usage" [ref=e161]
+            - generic [ref=e162]: D
+            - generic [ref=e163]: A plan devised by a club to indicate frequency band usage
+      - group "8. Which of the following could be the reason you are unable to access a repeater whose output you can hear?" [ref=e164]:
+        - generic [ref=e166]:
+          - generic [ref=e167] [cursor=pointer]:
+            - radio "A Improper transceiver offset" [ref=e168]
+            - generic [ref=e169]: A
+            - generic [ref=e170]: Improper transceiver offset
+          - generic [ref=e171] [cursor=pointer]:
+            - radio "B You are using the wrong CTCSS tone" [ref=e172]
+            - generic [ref=e173]: B
+            - generic [ref=e174]: You are using the wrong CTCSS tone
+          - generic [ref=e175] [cursor=pointer]:
+            - radio "C You are using the wrong DCS code" [ref=e176]
+            - generic [ref=e177]: C
+            - generic [ref=e178]: You are using the wrong DCS code
+          - generic [ref=e179] [cursor=pointer]:
+            - radio "D All these choices are correct" [ref=e180]
+            - generic [ref=e181]: D
+            - generic [ref=e182]: All these choices are correct
+      - group "9. When do the FCC Part 97 Amateur Radio Service rules NOT apply to the operation of an amateur station?" [ref=e183]:
+        - generic [ref=e185]:
+          - generic [ref=e186] [cursor=pointer]:
+            - radio "A FCC rules always apply" [ref=e187]
+            - generic [ref=e188]: A
+            - generic [ref=e189]: FCC rules always apply
+          - generic [ref=e190] [cursor=pointer]:
+            - radio "B When operating under ARES rules" [ref=e191]
+            - generic [ref=e192]: B
+            - generic [ref=e193]: When operating under ARES rules
+          - generic [ref=e194] [cursor=pointer]:
+            - radio "C When operating under FEMA rules" [ref=e195]
+            - generic [ref=e196]: C
+            - generic [ref=e197]: When operating under FEMA rules
+          - generic [ref=e198] [cursor=pointer]:
+            - radio "D When operating under RACES rules" [ref=e199]
+            - generic [ref=e200]: D
+            - generic [ref=e201]: When operating under RACES rules
+      - group "10. What is the meaning of the term \"picket fencing\"?" [ref=e202]:
+        - generic [ref=e204]:
+          - generic [ref=e205] [cursor=pointer]:
+            - radio "A Interference from cable TV in the form of carriers at fixed intervals across the band" [ref=e206]
+            - generic [ref=e207]: A
+            - generic [ref=e208]: Interference from cable TV in the form of carriers at fixed intervals across the band
+          - generic [ref=e209] [cursor=pointer]:
+            - radio "B Alternating transmissions during a net operation" [ref=e210]
+            - generic [ref=e211]: B
+            - generic [ref=e212]: Alternating transmissions during a net operation
+          - generic [ref=e213] [cursor=pointer]:
+            - radio "C Rapid flutter on mobile signals due to multipath propagation" [ref=e214]
+            - generic [ref=e215]: C
+            - generic [ref=e216]: Rapid flutter on mobile signals due to multipath propagation
+          - generic [ref=e217] [cursor=pointer]:
+            - radio "D A type of ground system used with vertical antennas" [ref=e218]
+            - generic [ref=e219]: D
+            - generic [ref=e220]: A type of ground system used with vertical antennas
+      - group "11. Which of these frequencies travels at the highest velocity in free space?" [ref=e221]:
+        - generic [ref=e223]:
+          - generic [ref=e224] [cursor=pointer]:
+            - radio "A All radio frequencies travel at the same velocity" [ref=e225]
+            - generic [ref=e226]: A
+            - generic [ref=e227]: All radio frequencies travel at the same velocity
+          - generic [ref=e228] [cursor=pointer]:
+            - radio "B VHF" [ref=e229]
+            - generic [ref=e230]: B
+            - generic [ref=e231]: VHF
+          - generic [ref=e232] [cursor=pointer]:
+            - radio "C Microwaves" [ref=e233]
+            - generic [ref=e234]: C
+            - generic [ref=e235]: Microwaves
+          - generic [ref=e236] [cursor=pointer]:
+            - radio "D UHF" [ref=e237]
+            - generic [ref=e238]: D
+            - generic [ref=e239]: UHF
+      - group "12. What band is best suited for communicating via meteor scatter?" [ref=e240]:
+        - generic [ref=e242]:
+          - generic [ref=e243] [cursor=pointer]:
+            - radio "A 70 centimeters" [ref=e244]
+            - generic [ref=e245]: A
+            - generic [ref=e246]: 70 centimeters
+          - generic [ref=e247] [cursor=pointer]:
+            - radio "B 33 centimeters" [ref=e248]
+            - generic [ref=e249]: B
+            - generic [ref=e250]: 33 centimeters
+          - generic [ref=e251] [cursor=pointer]:
+            - radio "C 2 meters" [ref=e252]
+            - generic [ref=e253]: C
+            - generic [ref=e254]: 2 meters
+          - generic [ref=e255] [cursor=pointer]:
+            - radio "D 6 meters" [ref=e256]
+            - generic [ref=e257]: D
+            - generic [ref=e258]: 6 meters
+      - group "13. How can you determine the length of time that equipment can be powered from a battery?" [ref=e259]:
+        - generic [ref=e261]:
+          - generic [ref=e262] [cursor=pointer]:
+            - radio "A Divide the watt-hour rating of the battery by the peak power consumption of the equipment" [ref=e263]
+            - generic [ref=e264]: A
+            - generic [ref=e265]: Divide the watt-hour rating of the battery by the peak power consumption of the equipment
+          - generic [ref=e266] [cursor=pointer]:
+            - radio "B Multiply the square of the current rating of the battery by the input resistance of the equipment" [ref=e267]
+            - generic [ref=e268]: B
+            - generic [ref=e269]: Multiply the square of the current rating of the battery by the input resistance of the equipment
+          - generic [ref=e270] [cursor=pointer]:
+            - radio "C Multiply the watts per hour consumed by the equipment by the battery power rating" [ref=e271]
+            - generic [ref=e272]: C
+            - generic [ref=e273]: Multiply the watts per hour consumed by the equipment by the battery power rating
+          - generic [ref=e274] [cursor=pointer]:
+            - radio "D Divide the battery ampere-hour rating by the average current draw of the equipment" [ref=e275]
+            - generic [ref=e276]: D
+            - generic [ref=e277]: Divide the battery ampere-hour rating by the average current draw of the equipment
+      - group "14. What is the advantage of having a choice of receiver filter bandwidths in a multimode transceiver?" [ref=e278]:
+        - generic [ref=e280]:
+          - generic [ref=e281] [cursor=pointer]:
+            - radio "A Increases the number of frequencies that can be stored in memory" [ref=e282]
+            - generic [ref=e283]: A
+            - generic [ref=e284]: Increases the number of frequencies that can be stored in memory
+          - generic [ref=e285] [cursor=pointer]:
+            - radio "B Increases the amount of offset between receive and transmit frequencies" [ref=e286]
+            - generic [ref=e287]: B
+            - generic [ref=e288]: Increases the amount of offset between receive and transmit frequencies
+          - generic [ref=e289] [cursor=pointer]:
+            - radio "C Permits noise or interference reduction by selecting a bandwidth matching the mode" [ref=e290]
+            - generic [ref=e291]: C
+            - generic [ref=e292]: Permits noise or interference reduction by selecting a bandwidth matching the mode
+          - generic [ref=e293] [cursor=pointer]:
+            - radio "D Permits monitoring several modes simultaneously by selecting a separate filter for each mode" [ref=e294]
+            - generic [ref=e295]: D
+            - generic [ref=e296]: Permits monitoring several modes simultaneously by selecting a separate filter for each mode
+      - group "15. Which of the following describes alternating current?" [ref=e297]:
+        - generic [ref=e299]:
+          - generic [ref=e300] [cursor=pointer]:
+            - radio "A Current that alternates between a positive direction and zero" [ref=e301]
+            - generic [ref=e302]: A
+            - generic [ref=e303]: Current that alternates between a positive direction and zero
+          - generic [ref=e304] [cursor=pointer]:
+            - radio "B Current that alternates between a negative direction and zero" [ref=e305]
+            - generic [ref=e306]: B
+            - generic [ref=e307]: Current that alternates between a negative direction and zero
+          - generic [ref=e308] [cursor=pointer]:
+            - radio "C Current that alternates between positive and negative directions" [ref=e309]
+            - generic [ref=e310]: C
+            - generic [ref=e311]: Current that alternates between positive and negative directions
+          - generic [ref=e312] [cursor=pointer]:
+            - radio "D All these answers are correct" [ref=e313]
+            - generic [ref=e314]: D
+            - generic [ref=e315]: All these answers are correct
+      - group "16. Which is equal to 1,500,000 hertz?" [ref=e316]:
+        - generic [ref=e318]:
+          - generic [ref=e319] [cursor=pointer]:
+            - radio "A 1500 MHz" [ref=e320]
+            - generic [ref=e321]: A
+            - generic [ref=e322]: 1500 MHz
+          - generic [ref=e323] [cursor=pointer]:
+            - radio "B 1500 kHz" [ref=e324]
+            - generic [ref=e325]: B
+            - generic [ref=e326]: 1500 kHz
+          - generic [ref=e327] [cursor=pointer]:
+            - radio "C 15 GHz" [ref=e328]
+            - generic [ref=e329]: C
+            - generic [ref=e330]: 15 GHz
+          - generic [ref=e331] [cursor=pointer]:
+            - radio "D 150 kHz" [ref=e332]
+            - generic [ref=e333]: D
+            - generic [ref=e334]: 150 kHz
+      - group "17. What is the unit of inductance?" [ref=e335]:
+        - generic [ref=e337]:
+          - generic [ref=e338] [cursor=pointer]:
+            - radio "A Ohm" [ref=e339]
+            - generic [ref=e340]: A
+            - generic [ref=e341]: Ohm
+          - generic [ref=e342] [cursor=pointer]:
+            - radio "B Henry" [ref=e343]
+            - generic [ref=e344]: B
+            - generic [ref=e345]: Henry
+          - generic [ref=e346] [cursor=pointer]:
+            - radio "C Coulomb" [ref=e347]
+            - generic [ref=e348]: C
+            - generic [ref=e349]: Coulomb
+          - generic [ref=e350] [cursor=pointer]:
+            - radio "D Farad" [ref=e351]
+            - generic [ref=e352]: D
+            - generic [ref=e353]: Farad
+      - group "18. What is the current through a 100-ohm resistor connected across 200 volts?" [ref=e354]:
+        - generic [ref=e356]:
+          - generic [ref=e357] [cursor=pointer]:
+            - radio "A 20,000 amperes" [ref=e358]
+            - generic [ref=e359]: A
+            - generic [ref=e360]: 20,000 amperes
+          - generic [ref=e361] [cursor=pointer]:
+            - radio "B 100 amperes" [ref=e362]
+            - generic [ref=e363]: B
+            - generic [ref=e364]: 100 amperes
+          - generic [ref=e365] [cursor=pointer]:
+            - radio "C 0.5 amperes" [ref=e366]
+            - generic [ref=e367]: C
+            - generic [ref=e368]: 0.5 amperes
+          - generic [ref=e369] [cursor=pointer]:
+            - radio "D 2 amperes" [ref=e370]
+            - generic [ref=e371]: D
+            - generic [ref=e372]: 2 amperes
+      - group "19. What electrical component stores energy in an electric field?" [ref=e373]:
+        - generic [ref=e375]:
+          - generic [ref=e376] [cursor=pointer]:
+            - radio "A Inductor" [ref=e377]
+            - generic [ref=e378]: A
+            - generic [ref=e379]: Inductor
+          - generic [ref=e380] [cursor=pointer]:
+            - radio "B Capacitor" [ref=e381]
+            - generic [ref=e382]: B
+            - generic [ref=e383]: Capacitor
+          - generic [ref=e384] [cursor=pointer]:
+            - radio "C Diode" [ref=e385]
+            - generic [ref=e386]: C
+            - generic [ref=e387]: Diode
+          - generic [ref=e388] [cursor=pointer]:
+            - radio "D Resistor" [ref=e389]
+            - generic [ref=e390]: D
+            - generic [ref=e391]: Resistor
+      - group "20. What does the abbreviation FET stand for?" [ref=e392]:
+        - generic [ref=e394]:
+          - generic [ref=e395] [cursor=pointer]:
+            - radio "A Frequency Emission Transmitter" [ref=e396]
+            - generic [ref=e397]: A
+            - generic [ref=e398]: Frequency Emission Transmitter
+          - generic [ref=e399] [cursor=pointer]:
+            - radio "B Free Electron Transmitter" [ref=e400]
+            - generic [ref=e401]: B
+            - generic [ref=e402]: Free Electron Transmitter
+          - generic [ref=e403] [cursor=pointer]:
+            - radio "C Fast Electron Transistor" [ref=e404]
+            - generic [ref=e405]: C
+            - generic [ref=e406]: Fast Electron Transistor
+          - generic [ref=e407] [cursor=pointer]:
+            - radio "D Field Effect Transistor" [ref=e408]
+            - generic [ref=e409]: D
+            - generic [ref=e410]: Field Effect Transistor
+      - group "21. What is component 9 in figure T-2?" [ref=e411]:
+        - 'img "Diagram: Figure T-2" [ref=e413]'
+        - generic [ref=e414]:
+          - generic [ref=e415] [cursor=pointer]:
+            - radio "A Variable capacitor" [ref=e416]
+            - generic [ref=e417]: A
+            - generic [ref=e418]: Variable capacitor
+          - generic [ref=e419] [cursor=pointer]:
+            - radio "B Variable inductor" [ref=e420]
+            - generic [ref=e421]: B
+            - generic [ref=e422]: Variable inductor
+          - generic [ref=e423] [cursor=pointer]:
+            - radio "C Variable resistor" [ref=e424]
+            - generic [ref=e425]: C
+            - generic [ref=e426]: Variable resistor
+          - generic [ref=e427] [cursor=pointer]:
+            - radio "D Variable transformer" [ref=e428]
+            - generic [ref=e429]: D
+            - generic [ref=e430]: Variable transformer
+      - group "22. What is the name of a device that combines several semiconductors and other components into one package?" [ref=e431]:
+        - generic [ref=e433]:
+          - generic [ref=e434] [cursor=pointer]:
+            - radio "A Transformer" [ref=e435]
+            - generic [ref=e436]: A
+            - generic [ref=e437]: Transformer
+          - generic [ref=e438] [cursor=pointer]:
+            - radio "B Integrated circuit" [ref=e439]
+            - generic [ref=e440]: B
+            - generic [ref=e441]: Integrated circuit
+          - generic [ref=e442] [cursor=pointer]:
+            - radio "C Transducer" [ref=e443]
+            - generic [ref=e444]: C
+            - generic [ref=e445]: Transducer
+          - generic [ref=e446] [cursor=pointer]:
+            - radio "D Multi-pole relay" [ref=e447]
+            - generic [ref=e448]: D
+            - generic [ref=e449]: Multi-pole relay
+      - group "23. What is the function of the switch which selects either SSB or CW-FM on a VHF power amplifier?" [ref=e450]:
+        - generic [ref=e452]:
+          - generic [ref=e453] [cursor=pointer]:
+            - radio "A Change the mode of the transmitted signal" [ref=e454]
+            - generic [ref=e455]: A
+            - generic [ref=e456]: Change the mode of the transmitted signal
+          - generic [ref=e457] [cursor=pointer]:
+            - radio "B Reduce the received signal noise" [ref=e458]
+            - generic [ref=e459]: B
+            - generic [ref=e460]: Reduce the received signal noise
+          - generic [ref=e461] [cursor=pointer]:
+            - radio "C Change the frequency range of the amplifier to operate in the proper segment of the band" [ref=e462]
+            - generic [ref=e463]: C
+            - generic [ref=e464]: Change the frequency range of the amplifier to operate in the proper segment of the band
+          - generic [ref=e465] [cursor=pointer]:
+            - radio "D Set the amplifier for proper operation in the selected mode" [ref=e466]
+            - generic [ref=e467]: D
+            - generic [ref=e468]: Set the amplifier for proper operation in the selected mode
+      - group "24. Which of the following can eliminate distorted voice transmissions?" [ref=e469]:
+        - generic [ref=e471]:
+          - generic [ref=e472] [cursor=pointer]:
+            - radio "A Turning the radio on and off to reset the computer-controlled circuitry" [ref=e473]
+            - generic [ref=e474]: A
+            - generic [ref=e475]: Turning the radio on and off to reset the computer-controlled circuitry
+          - generic [ref=e476] [cursor=pointer]:
+            - radio "B Adding a clip-on ferrite \"choke\" to the microphone cable to prevent the transmitted signal from feeding back into the transmitter" [ref=e477]
+            - generic [ref=e478]: B
+            - generic [ref=e479]: Adding a clip-on ferrite "choke" to the microphone cable to prevent the transmitted signal from feeding back into the transmitter
+          - generic [ref=e480] [cursor=pointer]:
+            - radio "C Adding extra feedline to the antenna to lower SWR" [ref=e481]
+            - generic [ref=e482]: C
+            - generic [ref=e483]: Adding extra feedline to the antenna to lower SWR
+          - generic [ref=e484] [cursor=pointer]:
+            - radio "D Turning the squelch control fully clockwise to prevent the transmitted signal from triggering the squelch circuit" [ref=e485]
+            - generic [ref=e486]: D
+            - generic [ref=e487]: Turning the squelch control fully clockwise to prevent the transmitted signal from triggering the squelch circuit
+      - group "25. What is an advantage of foam-dielectric versus solid-dielectric coaxial cable?" [ref=e488]:
+        - generic [ref=e490]:
+          - generic [ref=e491] [cursor=pointer]:
+            - radio "A It has higher voltage breakdown" [ref=e492]
+            - generic [ref=e493]: A
+            - generic [ref=e494]: It has higher voltage breakdown
+          - generic [ref=e495] [cursor=pointer]:
+            - radio "B It has less loss per foot" [ref=e496]
+            - generic [ref=e497]: B
+            - generic [ref=e498]: It has less loss per foot
+          - generic [ref=e499] [cursor=pointer]:
+            - radio "C It is more resistant to moisture contamination" [ref=e500]
+            - generic [ref=e501]: C
+            - generic [ref=e502]: It is more resistant to moisture contamination
+          - generic [ref=e503] [cursor=pointer]:
+            - radio "D It has a better impedance match to 50 ohms" [ref=e504]
+            - generic [ref=e505]: D
+            - generic [ref=e506]: It has a better impedance match to 50 ohms
+      - group "26. Which of the following can damage a multimeter?" [ref=e507]:
+        - generic [ref=e509]:
+          - generic [ref=e510] [cursor=pointer]:
+            - radio "A Attempting to measure voltage when using the resistance setting" [ref=e511]
+            - generic [ref=e512]: A
+            - generic [ref=e513]: Attempting to measure voltage when using the resistance setting
+          - generic [ref=e514] [cursor=pointer]:
+            - radio "B Not allowing it to warm up properly" [ref=e515]
+            - generic [ref=e516]: B
+            - generic [ref=e517]: Not allowing it to warm up properly
+          - generic [ref=e518] [cursor=pointer]:
+            - radio "C Failing to connect one of the probes to ground" [ref=e519]
+            - generic [ref=e520]: C
+            - generic [ref=e521]: Failing to connect one of the probes to ground
+          - generic [ref=e522] [cursor=pointer]:
+            - radio "D Attempting to measure resistance using the voltage setting" [ref=e523]
+            - generic [ref=e524]: D
+            - generic [ref=e525]: Attempting to measure resistance using the voltage setting
+      - group "27. Which of the following signal types has the narrowest bandwidth?" [ref=e526]:
+        - generic [ref=e528]:
+          - generic [ref=e529] [cursor=pointer]:
+            - radio "A CW" [ref=e530]
+            - generic [ref=e531]: A
+            - generic [ref=e532]: CW
+          - generic [ref=e533] [cursor=pointer]:
+            - radio "B FM voice" [ref=e534]
+            - generic [ref=e535]: B
+            - generic [ref=e536]: FM voice
+          - generic [ref=e537] [cursor=pointer]:
+            - radio "C SSB voice" [ref=e538]
+            - generic [ref=e539]: C
+            - generic [ref=e540]: SSB voice
+          - generic [ref=e541] [cursor=pointer]:
+            - radio "D Slow-scan TV" [ref=e542]
+            - generic [ref=e543]: D
+            - generic [ref=e544]: Slow-scan TV
+      - group "28. What does the term LEO mean in reference to communication satellites?" [ref=e545]:
+        - generic [ref=e547]:
+          - generic [ref=e548] [cursor=pointer]:
+            - radio "A Low Equilibrium Orbit, which has a slightly unstable period" [ref=e549]
+            - generic [ref=e550]: A
+            - generic [ref=e551]: Low Equilibrium Orbit, which has a slightly unstable period
+          - generic [ref=e552] [cursor=pointer]:
+            - radio "B Low Elevation Orbit, which appears close to the horizon from the earth station" [ref=e553]
+            - generic [ref=e554]: B
+            - generic [ref=e555]: Low Elevation Orbit, which appears close to the horizon from the earth station
+          - generic [ref=e556] [cursor=pointer]:
+            - radio "C Low Earth Orbit, which has a period of around 100 minutes" [ref=e557]
+            - generic [ref=e558]: C
+            - generic [ref=e559]: Low Earth Orbit, which has a period of around 100 minutes
+          - generic [ref=e560] [cursor=pointer]:
+            - radio "D Low Energy Orbit, which conserves battery power" [ref=e561]
+            - generic [ref=e562]: D
+            - generic [ref=e563]: Low Energy Orbit, which conserves battery power
+      - group "29. What operating activity involves contacting as many stations as possible during a specified period?" [ref=e564]:
+        - generic [ref=e566]:
+          - generic [ref=e567] [cursor=pointer]:
+            - radio "A Contesting" [ref=e568]
+            - generic [ref=e569]: A
+            - generic [ref=e570]: Contesting
+          - generic [ref=e571] [cursor=pointer]:
+            - radio "B Simulated emergency exercises" [ref=e572]
+            - generic [ref=e573]: B
+            - generic [ref=e574]: Simulated emergency exercises
+          - generic [ref=e575] [cursor=pointer]:
+            - radio "C Net operations" [ref=e576]
+            - generic [ref=e577]: C
+            - generic [ref=e578]: Net operations
+          - generic [ref=e579] [cursor=pointer]:
+            - radio "D Hidden transmitter hunts" [ref=e580]
+            - generic [ref=e581]: D
+            - generic [ref=e582]: Hidden transmitter hunts
+      - group "30. What kind of data can be transmitted by APRS?" [ref=e583]:
+        - generic [ref=e585]:
+          - generic [ref=e586] [cursor=pointer]:
+            - radio "A GPS position data" [ref=e587]
+            - generic [ref=e588]: A
+            - generic [ref=e589]: GPS position data
+          - generic [ref=e590] [cursor=pointer]:
+            - radio "B Text messages" [ref=e591]
+            - generic [ref=e592]: B
+            - generic [ref=e593]: Text messages
+          - generic [ref=e594] [cursor=pointer]:
+            - radio "C Weather data" [ref=e595]
+            - generic [ref=e596]: C
+            - generic [ref=e597]: Weather data
+          - generic [ref=e598] [cursor=pointer]:
+            - radio "D All these choices are correct" [ref=e599]
+            - generic [ref=e600]: D
+            - generic [ref=e601]: All these choices are correct
+      - group "31. Which of the following types of antennas offers the greatest gain?" [ref=e602]:
+        - generic [ref=e604]:
+          - generic [ref=e605] [cursor=pointer]:
+            - radio "A J pole" [ref=e606]
+            - generic [ref=e607]: A
+            - generic [ref=e608]: J pole
+          - generic [ref=e609] [cursor=pointer]:
+            - radio "B Yagi" [ref=e610]
+            - generic [ref=e611]: B
+            - generic [ref=e612]: Yagi
+          - generic [ref=e613] [cursor=pointer]:
+            - radio "C Isotropic" [ref=e614]
+            - generic [ref=e615]: C
+            - generic [ref=e616]: Isotropic
+          - generic [ref=e617] [cursor=pointer]:
+            - radio "D 5/8 wave vertical" [ref=e618]
+            - generic [ref=e619]: D
+            - generic [ref=e620]: 5/8 wave vertical
+      - group "32. What is the electrical difference between RG-58 and RG-213 coaxial cable?" [ref=e621]:
+        - generic [ref=e623]:
+          - generic [ref=e624] [cursor=pointer]:
+            - radio "A There is no significant difference between the two types" [ref=e625]
+            - generic [ref=e626]: A
+            - generic [ref=e627]: There is no significant difference between the two types
+          - generic [ref=e628] [cursor=pointer]:
+            - radio "B RG-58 cable can handle higher power levels" [ref=e629]
+            - generic [ref=e630]: B
+            - generic [ref=e631]: RG-58 cable can handle higher power levels
+          - generic [ref=e632] [cursor=pointer]:
+            - radio "C RG-213 cable has less loss at a given frequency" [ref=e633]
+            - generic [ref=e634]: C
+            - generic [ref=e635]: RG-213 cable has less loss at a given frequency
+          - generic [ref=e636] [cursor=pointer]:
+            - radio "D RG-58 cable has two shields" [ref=e637]
+            - generic [ref=e638]: D
+            - generic [ref=e639]: RG-58 cable has two shields
+      - group "33. Why should a 5-ampere fuse never be replaced with a 20-ampere fuse?" [ref=e640]:
+        - generic [ref=e642]:
+          - generic [ref=e643] [cursor=pointer]:
+            - radio "A The power supply ripple would greatly increase" [ref=e644]
+            - generic [ref=e645]: A
+            - generic [ref=e646]: The power supply ripple would greatly increase
+          - generic [ref=e647] [cursor=pointer]:
+            - radio "B The larger fuse would be likely to blow because it is rated for higher current" [ref=e648]
+            - generic [ref=e649]: B
+            - generic [ref=e650]: The larger fuse would be likely to blow because it is rated for higher current
+          - generic [ref=e651] [cursor=pointer]:
+            - radio "C Voltage drop in the higher current fuse could result in excessively low voltage to the device" [ref=e652]
+            - generic [ref=e653]: C
+            - generic [ref=e654]: Voltage drop in the higher current fuse could result in excessively low voltage to the device
+          - generic [ref=e655] [cursor=pointer]:
+            - radio "D Excessive current could cause a fire" [ref=e656]
+            - generic [ref=e657]: D
+            - generic [ref=e658]: Excessive current could cause a fire
+      - group "34. Which is a proper grounding method for a tower?" [ref=e659]:
+        - generic [ref=e661]:
+          - generic [ref=e662] [cursor=pointer]:
+            - radio "A A ferrite-core RF choke connected between the tower and ground" [ref=e663]
+            - generic [ref=e664]: A
+            - generic [ref=e665]: A ferrite-core RF choke connected between the tower and ground
+          - generic [ref=e666] [cursor=pointer]:
+            - radio "B Separate eight-foot ground rods for each tower leg, bonded to the tower and each other" [ref=e667]
+            - generic [ref=e668]: B
+            - generic [ref=e669]: Separate eight-foot ground rods for each tower leg, bonded to the tower and each other
+          - generic [ref=e670] [cursor=pointer]:
+            - radio "C A connection between the tower base and a cold-water pipe" [ref=e671]
+            - generic [ref=e672]: C
+            - generic [ref=e673]: A connection between the tower base and a cold-water pipe
+          - generic [ref=e674] [cursor=pointer]:
+            - radio "D A single four-foot ground rod, driven into the ground no more than 12 inches from the base" [ref=e675]
+            - generic [ref=e676]: D
+            - generic [ref=e677]: A single four-foot ground rod, driven into the ground no more than 12 inches from the base
+      - group "35. Why is duty cycle one of the factors used to determine safe RF radiation exposure levels?" [ref=e678]:
+        - generic [ref=e680]:
+          - generic [ref=e681] [cursor=pointer]:
+            - radio "A It affects the average exposure to radiation" [ref=e682]
+            - generic [ref=e683]: A
+            - generic [ref=e684]: It affects the average exposure to radiation
+          - generic [ref=e685] [cursor=pointer]:
+            - radio "B It takes into account the antenna feed line loss" [ref=e686]
+            - generic [ref=e687]: B
+            - generic [ref=e688]: It takes into account the antenna feed line loss
+          - generic [ref=e689] [cursor=pointer]:
+            - radio "C It affects the peak exposure to radiation" [ref=e690]
+            - generic [ref=e691]: C
+            - generic [ref=e692]: It affects the peak exposure to radiation
+          - generic [ref=e693] [cursor=pointer]:
+            - radio "D It takes into account the thermal effects of the final amplifier" [ref=e694]
+            - generic [ref=e695]: D
+            - generic [ref=e696]: It takes into account the thermal effects of the final amplifier
+      - generic [ref=e697]:
+        - generic [ref=e698]: 0 of 35 answered
+        - timer [ref=e699]: 0:00 elapsed
+        - button "Submit exam" [ref=e700] [cursor=pointer]
