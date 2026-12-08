@@ -122,9 +122,23 @@
   function startTimer(min) { timer = min ? { end: Date.now() + min * 60000 } : null; save('clp.timer', timer); renderTimer(); }
 
   // ---------- nav ----------
-  function renderNav(view) {
-    $('#nav').innerHTML = `<a href="#/" class="${view === 'dash' ? 'on' : ''}">Dashboard</a>` +
-      Object.entries(LANGS).map(([k, v]) => `<a href="#/${k}" class="${view === 'ws' && k === lang ? 'on' : ''}">${v.label}</a>`).join('');
+  // The header has the three sections, then a bar that belongs to the current one: the dashboard shows what is due,
+  // code practice shows the languages, and the Learning Center (learn.js) passes its own topic or study-tool bar.
+  function renderNav(view, bar) {
+    $('#nav').innerHTML = [['dash', '#/', 'Dashboard'], ['ws', `#/${lang}`, 'Code'], ['learn', '#/learn', 'Learn']]
+      .map(([v, href, t]) => `<a href="${href}" class="${view === v ? 'on' : ''}"${view === v ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+    document.body.dataset.view = view;
+    $('#ctx').innerHTML = bar !== undefined ? bar : view === 'ws' ? langBar() : dashBar();
+  }
+  const badge = n => (n ? ` <span class="badge" title="${n} due">${n}</span>` : '');
+  const langBar = () => Object.entries(LANGS).map(([k, v]) =>
+    `<a href="#/${k}" class="${k === lang ? 'on' : ''}">${v.label}${badge(P.forLang(k).filter(p => isDue(stateOf(k, p.id))).length)}</a>`).join('');
+  function dashBar() {
+    const due = Object.entries(progress).filter(([k, s]) => obj(s) && liveKey(k) && isDue(s)).sort((a, b) => a[1].due - b[1].due);
+    const study = window.Learn ? window.Learn.dueNow() : 0, n = streak(), first = due.length && splitKey(due[0][0]);
+    return `<span class="chip">${n} day streak</span>
+      <a class="chip" href="${first ? `#/${first[0]}/${encodeURIComponent(first[1])}` : `#/${lang}`}">${due.length} code review${due.length === 1 ? '' : 's'} due</a>
+      <a class="chip" href="#/learn">${study} study question${study === 1 ? '' : 's'} due</a>`;
   }
 
   // ---------- dashboard ----------
@@ -413,9 +427,11 @@
   });
 
   function route() {
-    let l, id;
-    try { [, l, id] = location.hash.replace(/^#\/?/, '#/').split('/').map(decodeURIComponent); } catch { /* malformed %-escape */ }
-    if (isLang(l)) workspace(l, id || null);
+    let parts = [];
+    try { parts = location.hash.replace(/^#\/?/, '#/').split('/').map(decodeURIComponent); } catch { /* malformed %-escape */ }
+    const [, l, id] = parts;
+    if (l === 'learn' && window.Learn) window.Learn.view(parts.slice(2), { app: $('#app'), nav: renderNav, bump });
+    else if (isLang(l)) workspace(l, id || null);
     else dashboard();
     window.scrollTo(0, 0);
   }

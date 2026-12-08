@@ -233,6 +233,119 @@ for (const p of P.problems.filter(x => x.kind !== 'concept' && !x.catalog)) {
   if (toItems(f, 'python', 'repo', 'a/b.py')[0].id !== toItems({ ...f, line: 99 }, 'python', 'repo', 'a/b.py')[0].id) fail('catalog.toItems', 'id changes with the line number');
 }
 
+// ---------- 5. Learning Center (learn.js, learn/*.js, learn-ai.js): engine and AI pipeline, no DOM, no network ----------
+const Lc = globalThis.Learn;
+let lcChecks = 0;
+const expect = (cond, where, msg) => { lcChecks++; if (!cond) fail(`learn ${where}`, msg); };
+{
+  for (const p of Lc.builtins) {
+    const e = Lc.checkPack(p);
+    expect(!e.length, p.id, e.slice(0, 5).join('; '));
+    for (const q of p.questions) if (q.img) expect(fs.existsSync(path.join(ROOT, q.img)), `${p.id} ${q.id}`, `missing image ${q.img}`);
+  }
+  const ham = Lc.builtins.find(p => p.id === 'ham-technician'), drone = Lc.builtins.find(p => p.id === 'drone-part107');
+  expect(ham && ham.questions.length === 409 && new Set(ham.questions.map(q => q.group)).size === 35, 'ham-technician', 'expected the full 2026-2030 pool: 409 questions in 35 groups');
+  if (ham) {
+    const ex = Lc.buildExam(ham);
+    expect(ex.length === 35 && new Set(ex.map(q => q.group)).size === 35, 'ham-technician exam', `one question per group, got ${ex.length}`);
+    expect(Lc.passMark(ham, 35) === 26, 'ham-technician exam', 'passes at 26 of 35');
+  }
+  expect(drone && Lc.buildExam(drone).length === 60 && Lc.passMark(drone, 60) === 42, 'drone-part107 exam', '60 questions, pass at 42 (70%)');
+  // hints: every built-in question points to its place in the official syllabus or handbook, without giving the answer away
+  for (const p of Lc.builtins) for (const q of p.questions) {
+    const h = typeof Lc.hintOf === 'function' ? Lc.hintOf(p, q) : '', a = String(q.choices ? q.choices[q.answer] : q.back).toLowerCase();
+    expect(h.trim().length > 0, `${p.id} ${q.id} hint`, 'no hint');
+    expect(a.length < 3 || !h.toLowerCase().includes(a), `${p.id} ${q.id} hint`, `the hint contains the answer: ${h}`);
+  }
+  expect(ham && Object.keys(ham.groups || {}).length === 35 && ham.sources.some(s => /ecfr\.gov.*part-97/.test(s.url)), 'ham-technician sources', 'the 35 official group titles and 47 CFR Part 97 (eCFR) are needed');
+  expect(drone && ['FAA-G-8082-22', 'FAA-S-ACS-10B', 'FAA-H-8083-25', 'AC 107-2'].every(d => drone.sources.some(s => s.label.includes(d))), 'drone-part107 sources', 'the official FAA study guide, ACS, PHAK and AC 107-2 must be listed');
+  for (const [n, a] of [[4, 0], [4, 3], [2, 1], [6, 2], [3, 1]]) {
+    const out = typeof Lc.strike === 'function' ? Lc.strike({ choices: Array(n).fill('x'), answer: a }) : null;
+    expect(out && out.length === Math.min(Math.ceil((n - 1) / 2), n - 2) && !out.includes(a) && new Set(out).size === out.length, 'strike', `${n} choices: ${JSON.stringify(out)}`);
+  }
+  if (drone) {   // the text format round-trips a real topic: same questions, same right answers
+    const r = Lc.parse(Lc.toText(drone)), src = drone.questions;
+    expect(!r.errors.length && r.questions.length === src.length && r.questions.every((q, i) => q.q === src[i].q && q.choices[q.answer] === src[i].choices[src[i].answer]),
+      'toText/parse', r.errors.slice(0, 3).join('; ') || 'questions changed in the round trip');
+  }
+
+  // spaced review: right moves up a box (capped at 5), wrong goes back to box 1
+  const DAY = 86400000, t0 = Date.UTC(2026, 0, 1);
+  let s = Lc.review(undefined, true, t0);
+  expect(s.box === 1 && s.due === t0 + DAY, 'review', `first right: ${JSON.stringify(s)}`);
+  s = Lc.review(s, true, t0);
+  expect(s.box === 2 && s.due === t0 + 3 * DAY, 'review', `second right: ${JSON.stringify(s)}`);
+  s = Lc.review(s, false, t0);
+  expect(s.box === 1 && s.right === 2 && s.wrong === 1 && s.last === 0, 'review', `wrong: ${JSON.stringify(s)}`);
+  for (let i = 0; i < 9; i++) s = Lc.review(s, true, t0);
+  expect(s.box === 5 && s.due === t0 + 30 * DAY, 'review', `box cap: ${JSON.stringify(s)}`);
+  const tp = { id: 't', questions: [{ id: 'a', area: 'x' }, { id: 'b', area: 'x' }, { id: 'c', area: 'y' }] };
+  const srs = { 't|a': { box: 2, due: t0 - 1, last: 0 }, 't|c': { box: 1, due: t0 + DAY, last: 1 } };
+  const ids = o => Lc.pickQueue(tp, srs, { now: t0, ...o }).map(q => q.id).sort().join();
+  expect(ids({ n: 2 }) === 'a,b', 'pickQueue', `due and new before not-yet-due, got ${ids({ n: 2 })}`);
+  expect(ids({ missed: true }) === 'a', 'pickQueue', 'missed = wrong last time');
+  expect(ids({ area: 'y' }) === 'c', 'pickQueue', 'area filter');
+  expect(Lc.choiceOrder({ choices: ['a', 'b', 'All of these choices are correct'] }).join() === '0,1,2', 'choiceOrder', 'kept order when a choice refers to the others');
+
+  // the question text format and its error messages
+  const good = Lc.parse('## Area\nQ: First?\n- a\n* b\nWhy: w\nRef: r\nHint: h\n\nQ: Card\nA: back');
+  expect(!good.errors.length && good.questions.length === 2 && good.questions[0].answer === 1 && good.questions[0].area === 'Area' && good.questions[1].back === 'back', 'parse', JSON.stringify(good));
+  expect(good.questions[0].hint === 'h' && /^Hint: h$/m.test(Lc.toText({ questions: good.questions })), 'parse/toText hint', JSON.stringify(good.questions[0]));
+  for (const [text, want] of [['Q: x?\n* a\n* b', /exactly one/], ['Q: x?\n* a\n- a', /identical/], ['Q: x?', /no answer/], ['text\nQ: x?\nA: y', /before the first/], ['Q: x?\n* a\n- b\nnonsense', /not understood/]])
+    expect(Lc.parse(text).errors.some(e => want.test(e)), 'parse', `${JSON.stringify(text)} should report ${want}`);
+
+  // untrusted topic files and stored extras keep only known, valid fields
+  const cp = Lc.cleanPack({ id: 'x', title: 't', onload: 'x', questions: [{ id: '1', area: 'a', q: 'q', back: 'b', evil: '<script>' }] });
+  expect(!('onload' in cp) && !('evil' in cp.questions[0]), 'cleanPack', 'unknown fields survived');
+  const ex = Lc.cleanExtras({
+    a: { variants: [{ q: 'v', choices: ['x', 'y'], answer: 1 }, { q: 'dup', choices: ['x', 'x'], answer: 0 }, { q: 'range', choices: ['x', 'y'], answer: 5 }],
+      image: { url: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/X.png', page: 'https://commons.wikimedia.org/wiki/File:X.png', title: 'X' } },
+    b: { image: { url: 'https://evil.example/x.png', page: 'https://commons.wikimedia.org/wiki/File:X.png' } },
+    c: { image: { url: 'https://upload.wikimedia.org/a"onerror=alert(1)', page: 'https://commons.wikimedia.org/wiki/File:X.png' } },
+    d: 'junk',
+  });
+  expect(Object.keys(ex).join() === 'a' && ex.a.variants.length === 1 && ex.a.image.title === 'X', 'cleanExtras', JSON.stringify(ex));
+
+  // AI pipeline with a scripted model: an item is verified only when both blind solves pick the key confidently and the audit accepts
+  const A = Lc.ai, item = { q: 'What is 2 + 2?', choices: ['4', '3', '5', '22'], answer: 0, why: 'Arithmetic.', ref: '' };
+  let calls = 0, auditText = '';
+  const fake = ({ pick = '4', pick2 = pick, conf = 'high', verdict = 'accept', breakVerify = false } = {}) => async (role, req) => {
+    calls++;
+    if (breakVerify && role === 'verify') throw new Error('offline');
+    if (req.schema === A.SCHEMA.solve) {   // answers by choice text, so it works whatever order the solver was shown
+      const want = role === 'verify' ? pick2 : pick, line = req.text.split('\n').find(l => l.slice(3) === want);
+      return { letter: line ? line[0] : 'A', confidence: conf, reasoning: 'r' };
+    }
+    if (req.schema === A.SCHEMA.audit) { auditText = req.text; return { verdict, problems: verdict === 'accept' ? [] : ['wrong answer'] }; }
+    throw new Error('unexpected request');
+  };
+  const v = async (o, c = item, orig) => A.verify(fake(o), c, 'Arithmetic', orig);
+  let r = await v();
+  expect(r.ok && r.checks.length === 4 && r.checks.every(c => c.pass), 'ai.verify', `all checks pass: ${JSON.stringify(r)}`);
+  expect(!(await v({ pick2: '3' })).ok, 'ai.verify', 'second blind solve chose a wrong answer but the item passed');
+  expect(!(await v({ pick: '5' })).ok, 'ai.verify', 'first blind solve chose a wrong answer but the item passed');
+  expect(!(await v({ conf: 'low' })).ok, 'ai.verify', 'a low-confidence solve passed');
+  expect(!(await v({ verdict: 'reject' })).ok, 'ai.verify', 'the fact check rejected it but the item passed');
+  r = await v({ breakVerify: true });
+  expect(!r.ok && r.checks.some(c => /could not run/.test(c.detail)), 'ai.verify', 'a failed verifier call must fail the item');
+  calls = 0;
+  r = await v({}, { ...item, choices: ['4', '4', '5'] });
+  expect(!r.ok && calls === 0, 'ai.verify', 'duplicate choices must fail the format check before any model call');
+  expect(!(await v({}, { ...item, choices: ['4', '3', 'All of the above'] })).ok, 'ai.verify', 'an "all of the above" choice passed');
+  await v({}, item, { q: 'Two plus two?', choices: ['4', '1'], answer: 0 });
+  expect(/variation of/.test(auditText) && /Two plus two\?/.test(auditText), 'ai.audit', 'the fact check of a variation must see the original question');
+  expect(!(await v({}, { ...item, hint: 'The answer is 4.' })).ok, 'ai.verify', 'a hint that states the answer passed');
+  let genText = '';
+  const gen = await A.generate(async (role, req) => { genText = req.text; return { questions: [{ q: ' Q? ', correct: 'R', wrong: ['W1', 'W2', 'W3'], why: 'y', source: 's', hint: ' h ' }, { q: 'extra', correct: 'x', wrong: ['y'], why: '', source: '', hint: '' }] }; }, { topic: 't', area: 'a', count: 1, sources: ['Official Guide G-1'] });
+  expect(gen.length === 1 && gen[0].q === 'Q?' && gen[0].choices.join() === 'R,W1,W2,W3' && gen[0].answer === 0 && gen[0].ref === 's' && gen[0].hint === 'h', 'ai.generate', JSON.stringify(gen));
+  expect(genText.includes('Official Guide G-1'), 'ai.generate', 'the writer must be given the topic\'s official sources');
+  const order = await A.each([3, 1, 2], 2, async x => { await new Promise(res => setTimeout(res, x * 5)); return x * 10; });
+  expect(order.join() === '30,10,20', 'ai.each', `results out of order: ${order}`);
+  const closed = sc => sc.type !== 'object' || (sc.additionalProperties === false && Object.keys(sc.properties).every(k => sc.required.includes(k)));
+  const walk = sc => closed(sc) && (sc.type !== 'array' || walk(sc.items)) && (sc.type !== 'object' || Object.values(sc.properties).every(walk));
+  expect(Object.values(A.SCHEMA).every(walk), 'ai.SCHEMA', 'structured-output schemas must close every object and require every property');
+}
+
 // ---------- 4. compiled languages (compile-only: proves the reference code is valid, not that it is correct) ----------
 const fileMap = (out, items, re) => out.replace(re, (_, i) => ` <${items[+i].id}> `).split('\n').filter(Boolean).slice(0, 40).join('\n    ');
 
@@ -315,6 +428,7 @@ const mine = P.problems.filter(p => p.catalog).length;
 if (mine) console.log(`  + ${mine} items from your own code (problems/catalog.js, shape-checked only)`);
 console.log('\nReference solutions verified against their tests or compiler:');
 for (const [k, v] of Object.entries(tally)) console.log(`  ${k.padEnd(18)} ${v}`);
+console.log(`\nLearning Center: ${Lc.builtins.length} built-in topics, ${Lc.builtins.reduce((n, p) => n + p.questions.length, 0)} questions, ${lcChecks} engine and AI-pipeline checks (the AI model itself is scripted; Wikimedia search is not run)`);
 if (noScaffold.length) console.log(`\nNo scaffold (reference has no single safe line to leave out): ${noScaffold.join(', ')}`);
 if (skipped.size) console.log('\nSKIPPED (not a pass):\n  ' + [...skipped].join('\n  '));
 if (failures.length) {

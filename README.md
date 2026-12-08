@@ -48,6 +48,56 @@ downloads that runtime from jsDelivr once; JavaScript runs with no download at a
 
 Progress lives in `localStorage` for the page. Opening it from a different folder or browser starts fresh.
 
+The header changes with where you are: **Dashboard** shows your streak and what is due (code reviews and study questions),
+**Code** shows the languages with their due counts, **Learn** shows every study topic, and inside a topic it shows that
+topic's study tools and how ready you are.
+
+## Learning Center (`#/learn`)
+
+Study for a license or exam, or any topic you add, with multiple-choice questions and flashcards.
+
+| Topic | Questions | Practice exam |
+|---|---|---|
+| Amateur radio: FCC Technician (Element 2) | 409: the complete official 2026–2030 pool, with its 3 figures | 35 questions, one per group, as on the real exam; 26 to pass |
+| Drone pilot: FAA Part 107 + TRUST | 120 written for this app from the FAA's official material, each with an explanation and a source | 60 questions, 2 hours, 70% to pass |
+
+- **Study tools** for every topic: *Smart practice* (rounds of 10 with spaced review: due questions, then new ones, misses
+  asked again at the end), *Practice exam*, *Flashcards*, *Missed questions*, *Question bank* and *AI tools*. Answer order
+  is shuffled so you learn answers, not letters. Keys: 1–6 answer, H hint, Enter next, Space flips a card.
+- **Hints** on every question, in practice, flashcards and practice exams. The first hint says where the answer is in the
+  official material: the pool's syllabus group title and the 47 CFR Part 97 rule for radio; the ACS area of operation
+  (FAA-S-ACS-10B) and the regulation or handbook chapter for drones. A hint part that would name the answer is left out.
+  The second hint strikes out half the wrong choices (always leaving one), or shows the answer's first letters on a
+  flashcard. An answer given after a hint counts as not yet known, so it comes back the next day; exam results say how
+  many questions were hinted.
+- **Official sources**: the radio pool is the NCVEC pool word for word, with 47 CFR Part 97 (eCFR) and the FCC.
+  The drone topic lists the FAA's own test material: the Remote Pilot Study Guide (FAA-G-8082-22), the Airman
+  Certification Standards (FAA-S-ACS-10B), the Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25),
+  AC 107-2, the FAA sample questions and 14 CFR Part 107.
+- **Search** finds topics, areas, questions and study tools at once. No match offers to create the topic or generate it.
+- **Your own topics**: *New topic* takes questions in plain text (`## Area`, `Q:`, `* right`, `- wrong`, `A:` for a
+  flashcard, optional `Why:`, `Ref:` and `Hint:`). Topics are exported and imported as JSON files to back them up or share them.
+- **AI tools** (optional, only when you press a button): plan a new topic's areas and fill it with questions, write more
+  questions for a topic, write reworded *answer variations* of questions (asked in place of the original about half the
+  time in practice, never in practice exams), and attach a free picture from Wikimedia Commons to a question.
+  The writer is told the topic's official study material (a built-in topic's sources; for a new topic, the official
+  handbooks the plan names, which you can edit) and writes a hint for each question; the fact check rejects a question
+  that strays from that material or whose hint gives the answer away.
+  Every AI question and variation goes through four checks before it can be added: a format check, two *blind solves*
+  (the model and then the verifier model answer it with shuffled choices and no answer key, each in a fresh request: both
+  must pick the marked answer, with more than low confidence) and a *fact check* that rejects anything wrong, ambiguous,
+  outdated or unsupported. Pictures pass a vision check (relevant, accurate, not misleading). Only items that pass every
+  check can be added, and you choose which. Each one is labelled with the model and date, and can be removed from the
+  Question bank.
+  - **Claude**: paste a Claude API key in *AI settings* (create one in the Claude Console, with a spend limit). The key is
+    sent only to api.anthropic.com and is forgotten when the tab closes unless you tick *Remember*. The SDK
+    (`@anthropic-ai/sdk` 1.18.0) loads from jsDelivr on first use. Default model: `claude-opus-5-5` for both roles; a
+    different verifier model makes the second solve more independent. Each question costs about four model calls.
+  - **Ollama**: Ollama refuses pages opened as files, so serve the folder (`python -m http.server 8000`, then open
+    <http://localhost:8000>) or start Ollama with `OLLAMA_ORIGINS=*`. Picture checks need a vision model.
+- Rebuild the radio pool from a newer NCVEC release: `pdftotext -layout pool.pdf pool.txt` then
+  `node scripts/ham-pool.mjs pool.txt`. The pool is public domain (NCVEC). FAA rules change: check faa.gov/uas before a test.
+
 ## Problems from your own code
 
 ```
@@ -91,6 +141,10 @@ index.html            page, styles and script order (harness → problems → ge
 app.js                UI: dashboard, workspace, runtime loaders, timer, grading
 harness.js            engine: problem registry, starter code per language, runners and comparison (no DOM)
 problems/*.js         problem data: core-*, languages*, debug, sql, concepts; generators.js adds fresh-test generators
+learn.js              Learning Center: spaced review, exams, question format, topics, extras (engine half has no DOM)
+learn-ai.js           AI writing, the verification pipeline, Wikimedia Commons pictures, AI settings
+learn/*.js            built-in topics (learn/ham-technician.js is generated); learn/figures/ the radio pool's diagrams
+scripts/ham-pool.mjs  builds learn/ham-technician.js from the NCVEC pool text
 scripts/verify.mjs    the one check (below)
 scripts/catalog.mjs   the "from your code" generator
 logo.svg              logo and favicon
@@ -122,6 +176,10 @@ It loads every data file the page loads, checks the shape of every problem, and 
 own tests: JS and TS in-process, and Python and SQL through the local `python`. It also runs every generator 25 times and
 checks that the Python reference agrees with the JavaScript one on those inputs. It checks that every "fix the bug" starter
 fails, that every JS/Python scaffold parses, finishes within 10 s, and fails until its marked line is written, that the catalog extractor works in all seven languages, and it compiles the Java (javac) and C# (dotnet) references.
+For the Learning Center it checks every built-in topic's shape and figures, the exam formats, the spaced-review queue, the
+question format and its errors, the cleaning of imported files, and the AI verification pipeline against a scripted model
+(a wrong or unsure blind solve, a rejected fact check or a failed call must each stop an item). No real model or
+Wikimedia search is called.
 C++ (`g++`), Go (`go`) and TypeScript (`npm i -D typescript`) are checked when installed and reported as SKIPPED
 otherwise. A skip is not a pass.
 
